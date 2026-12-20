@@ -7,7 +7,7 @@ Classical grayscale image enhancement and restoration study on the **LPBlur** (L
 - Mohamed Sayed Abdelrazek
 - Mohamed Saeed Hussein
 - Mohamed Tamer Saad
-- Mohamed Rafat Mohamed
+- Mohamed Rafat Nagib
 
 **Teaching Assistant:** Eng. Gehad Mansour
 
