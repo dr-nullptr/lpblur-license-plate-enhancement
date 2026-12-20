@@ -186,7 +186,8 @@ def page_interactive(cfg: dict, tuned_params: dict, ds: SubsetDataset | None):
     if method_key in TECHNIQUES:
         st.sidebar.caption(TECHNIQUES[method_key].description)
     st.sidebar.markdown("**Parameters** *(initialized to validation-tuned values)*")
-    user_params = render_parameter_controls(method_key, tuned_params)
+    with st.sidebar:
+        user_params = render_parameter_controls(method_key, tuned_params)
 
     # Apply enhancement
     stages: list[tuple[str, np.ndarray]] = []
@@ -225,9 +226,9 @@ def page_interactive(cfg: dict, tuned_params: dict, ds: SubsetDataset | None):
     for col, (title, img, key) in zip(cols, panels):
         with col:
             st.subheader(title)
-            st.image(img, clamp=True, use_container_width=True)
+            st.image(img, clamp=True, width="stretch")
             fig = plot_histogram(img, color=PALETTE.get(key, "#64748B"), title=f"Histogram (μ={img.mean():.1f}, σ={img.std():.1f})")
-            st.pyplot(fig, use_container_width=True)
+            st.pyplot(fig, width="stretch")
             plt.close(fig)
 
     # Step-by-step progression strip for multi-filter bonus pipelines
@@ -237,7 +238,7 @@ def page_interactive(cfg: dict, tuned_params: dict, ds: SubsetDataset | None):
             for scol, (stitle, simg) in zip(scols, stages):
                 with scol:
                     st.caption(f"**{stitle}**")
-                    st.image(simg, clamp=True, use_container_width=True)
+                    st.image(simg, clamp=True, width="stretch")
 
     # Export + OCR row
     exp_col, ocr_col = st.columns([1, 2])
@@ -247,10 +248,10 @@ def page_interactive(cfg: dict, tuned_params: dict, ds: SubsetDataset | None):
             data=encode_png(enhanced),
             file_name=f"{label}_{method_key}.png",
             mime="image/png",
-            use_container_width=True,
+            width="stretch",
         )
     with ocr_col:
-        if st.button("Run EasyOCR Readability Check (Before vs. After)", use_container_width=True):
+        if st.button("Run EasyOCR Readability Check (Before vs. After)", width="stretch"):
             with st.spinner("Running EasyOCR (ch_sim + en)..."):
                 from lpe.ocr import char_accuracy, read_plate
 
@@ -289,7 +290,7 @@ def page_compare_all(tuned_params: dict, ds: SubsetDataset | None):
             img = outputs[k]
             with col:
                 st.markdown(f"**{display_name(k)}**")
-                st.image(img, clamp=True, use_container_width=True)
+                st.image(img, clamp=True, width="stretch")
                 if sharp is not None and sharp.shape == img.shape and k != "sharp":
                     m = all_metrics(sharp, img)
                     st.caption(f"PSNR: `{m['PSNR']:.2f}` · SSIM: `{m['SSIM']:.3f}` · MSE: `{m['MSE']:.0f}`")
@@ -299,7 +300,7 @@ def page_compare_all(tuned_params: dict, ds: SubsetDataset | None):
         st.subheader("Metrics for This Plate")
         mdf = pd.DataFrame(metrics_rows).sort_values("SSIM", ascending=False)
         st.dataframe(mdf.style.format({"PSNR": "{:.2f}", "SSIM": "{:.4f}", "MSE": "{:.1f}"}),
-                     use_container_width=True, hide_index=True)
+                     width="stretch", hide_index=True)
 
 
 def page_dashboard(cfg: dict, tuned_params: dict):
@@ -354,7 +355,7 @@ def page_dashboard(cfg: dict, tuned_params: dict):
             labels={"Display": "Method", f"{metric_choice}_mean": metric_choice},
         )
         fig.update_layout(showlegend=False, height=400)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         st.subheader("Full Performance Table (PSNR, SSIM, MSE)")
         show = summ[["Display", "PSNR_mean", "PSNR_std", "SSIM_mean", "SSIM_std", "MSE_mean", "MSE_std"]] \
@@ -363,14 +364,14 @@ def page_dashboard(cfg: dict, tuned_params: dict):
             "PSNR_mean": "{:.2f}", "PSNR_std": "{:.2f}",
             "SSIM_mean": "{:.4f}", "SSIM_std": "{:.4f}",
             "MSE_mean": "{:.1f}", "MSE_std": "{:.1f}",
-        }), use_container_width=True, hide_index=True)
+        }), width="stretch", hide_index=True)
 
         st.subheader("Improvement vs. Blurred Baseline")
         st.dataframe(imp[["Display", "ΔPSNR", "PSNR_improved_%", "ΔSSIM", "SSIM_improved_%",
                           "ΔMSE", "MSE_improved_%"]].sort_values("ΔSSIM", ascending=False)
                      .style.format("{:.3f}", subset=["ΔPSNR", "ΔSSIM", "ΔMSE"])
                      .format("{:.1f}%", subset=["PSNR_improved_%", "SSIM_improved_%", "MSE_improved_%"]),
-                     use_container_width=True, hide_index=True)
+                     width="stretch", hide_index=True)
 
     with t2:
         m2 = st.radio("Metric", ["SSIM", "PSNR", "MSE"], horizontal=True, key="cond_m")
@@ -380,14 +381,14 @@ def page_dashboard(cfg: dict, tuned_params: dict):
             labels={"Display": "Method", f"{m2}_mean": m2},
         )
         fig2.update_layout(height=420)
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
         st.dataframe(summ_c[["condition", "Display", "PSNR_mean", "SSIM_mean", "MSE_mean"]]
                      .style.format({"PSNR_mean": "{:.2f}", "SSIM_mean": "{:.4f}", "MSE_mean": "{:.1f}"}),
-                     use_container_width=True, hide_index=True)
+                     width="stretch", hide_index=True)
 
         if (figs / "tradeoff_analysis.png").exists():
             st.subheader("Task 3 Trade-off: Blur Reduction vs. Noise & Edge Preservation")
-            st.image(str(figs / "tradeoff_analysis.png"), use_container_width=True)
+            st.image(str(figs / "tradeoff_analysis.png"), width="stretch")
 
     with t3:
         if ocr_path.exists():
@@ -401,12 +402,12 @@ def page_dashboard(cfg: dict, tuned_params: dict):
                 title="EasyOCR Character Accuracy (%) Before vs. After Enhancement",
             )
             fig_o.update_layout(showlegend=False, height=380)
-            st.plotly_chart(fig_o, use_container_width=True)
+            st.plotly_chart(fig_o, width="stretch")
             st.dataframe(ocr[["Display", "CharAcc_%", "CER", "Exact_%", "conf"]]
                          .sort_values("CharAcc_%", ascending=False)
                          .style.format({"CharAcc_%": "{:.1f}%", "CER": "{:.4f}",
                                         "Exact_%": "{:.1f}%", "conf": "{:.3f}"}),
-                         use_container_width=True, hide_index=True)
+                         width="stretch", hide_index=True)
         else:
             st.info("OCR evaluation has not been run yet (`scripts/06_run_ocr.py`).")
 
@@ -419,7 +420,7 @@ def page_dashboard(cfg: dict, tuned_params: dict):
             p = figs / fname
             if p.exists():
                 st.subheader(caption)
-                st.image(str(p), use_container_width=True)
+                st.image(str(p), width="stretch")
 
     with t5:
         st.subheader("Parameters Tuned on Validation Split Only")
