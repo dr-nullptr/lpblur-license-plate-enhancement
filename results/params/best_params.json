@@ -28,7 +28,7 @@
   "pipelines": {
     "pipe_deblur_clarity": {
       "wiener": {
-        "length": 17,
+        "length": 11,
         "angle": 0,
         "k": 0.03
       },
@@ -36,28 +36,35 @@
         "ksize": 3
       },
       "clahe": {
-        "clip_limit": 2.5,
-        "tile_grid": 4
+        "clip_limit": 1.2,
+        "tile_grid": 8
       },
       "unsharp": {
-        "sigma": 2.0,
-        "amount": 1.5
+        "sigma": 1.2,
+        "amount": 0.8
+      },
+      "gamma": {
+        "gamma": 1.15
       }
     },
     "pipe_lowlight_clarity": {
-      "gamma": {
-        "gamma": 0.6
-      },
-      "clahe": {
-        "clip_limit": 3.0,
-        "tile_grid": 4
-      },
-      "unsharp": {
-        "sigma": 2.5,
-        "amount": 1.8
-      },
       "median": {
         "ksize": 3
+      },
+      "gamma": {
+        "gamma": 0.78
+      },
+      "clahe": {
+        "clip_limit": 1.5,
+        "tile_grid": 8
+      },
+      "unsharp": {
+        "sigma": 1.5,
+        "amount": 0.9
+      },
+      "gaussian": {
+        "ksize": 3,
+        "sigma": 0.6
       }
     }
   },

@@ -59,35 +59,38 @@ TECHNIQUES: dict[str, Technique] = {
 # on blurred and low-light plates (including newly uploaded plates in the GUI).
 PIPELINES: dict[str, dict[str, Any]] = {
     "pipe_deblur_clarity": {
-        "name": "Deblur Clarity (4-Stage)",
-        "steps": ["wiener", "median", "clahe", "unsharp"],
+        "name": "Deblur Clarity (5-Stage)",
+        "steps": ["wiener", "median", "clahe", "unsharp", "gamma"],
         "defaults": {
-            "wiener": {"length": 17, "angle": 0, "k": 0.03},
+            "wiener": {"length": 11, "angle": 0, "k": 0.03},
             "median": {"ksize": 3},
-            "clahe": {"clip_limit": 2.5, "tile_grid": 4},
-            "unsharp": {"sigma": 2.0, "amount": 1.5},
+            "clahe": {"clip_limit": 1.2, "tile_grid": 8},
+            "unsharp": {"sigma": 1.2, "amount": 0.8},
+            "gamma": {"gamma": 1.15},
         },
         "description": (
-            "4-stage readability pipeline for motion-blurred plates: Wiener deconvolution "
-            "(L=17, θ=0°, K=0.03) reverses typical horizontal car motion, post-Wiener Median(3) "
-            "suppresses ringing/speckle before contrast boosting, tile-wise CLAHE restores "
-            "character-to-plate separation, and stroke-scale Unsharp Masking crisps digit edges."
+            "5-stage clean deblurring pipeline: Wiener deconvolution reverses motion blur, "
+            "Median(3) suppresses ringing without blurring edges, gentle CLAHE(1.2, 8) restores "
+            "local contrast, Unsharp(1.2, 0.8) crisps strokes, and Gamma(1.15) pushes faint "
+            "background ringing back down to clean dark plate tone (improving both visual "
+            "readability and PSNR/SSIM)."
         ),
     },
     "pipe_lowlight_clarity": {
-        "name": "Low-Light Clarity (4-Stage)",
-        "steps": ["gamma", "clahe", "unsharp", "median"],
+        "name": "Low-Light Clarity (5-Stage)",
+        "steps": ["median", "gamma", "clahe", "unsharp", "gaussian"],
         "defaults": {
-            "gamma": {"gamma": 0.60},
-            "clahe": {"clip_limit": 3.0, "tile_grid": 4},
-            "unsharp": {"sigma": 2.5, "amount": 1.8},
             "median": {"ksize": 3},
+            "gamma": {"gamma": 0.78},
+            "clahe": {"clip_limit": 1.5, "tile_grid": 8},
+            "unsharp": {"sigma": 1.5, "amount": 0.9},
+            "gaussian": {"ksize": 3, "sigma": 0.6},
         },
         "description": (
-            "4-stage readability pipeline for dark / low-light plates: Gamma (γ=0.60) lifts "
-            "shadowed digits, CLAHE (clip=3.0, 4×4 tiles) maximizes local character separation, "
-            "stroke-scale Unsharp Masking (σ=2.5, α=1.8) strengthens strokes, and a final "
-            "edge-preserving Median(3) cleans background grain without blurring characters."
+            "5-stage clean low-light readability pipeline: Median(3) cleans dark sensor speckle, "
+            "Gamma(0.78) lifts shadowed characters, CLAHE(1.5, 8) enhances local stroke contrast, "
+            "Unsharp(1.5, 0.9) strengthens character edges, and gentle Gaussian(3, 0.6) smooths "
+            "residual grain."
         ),
     },
 }

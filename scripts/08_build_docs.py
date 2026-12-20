@@ -386,10 +386,10 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         "for blurred inputs and sharp ground-truth references. Seven required classical techniques "
         "are implemented and tuned exclusively on a dedicated 30% validation split (300 pairs); "
         "all reported metrics and OCR scores come strictly from the unseen 70% test split (700 pairs). "
-        "As an optional bonus beyond the PDF specification, we also engineered two 4-stage chained "
-        "classical pipelines (combining denoising, restoration/gamma, local CLAHE, and stroke-scale "
-        "unsharp masking) specifically designed to make plate numbers visually pop out on degraded "
-        "and newly uploaded images.",
+        "As an optional bonus beyond the PDF specification, we also engineered two 5-stage chained "
+        "classical pipelines (combining Wiener/denoising, gentle CLAHE, unsharp masking, and "
+        "background-cleaning gamma/smoothing) specifically designed to reveal plate characters "
+        "cleanly without blowing up background noise.",
     )
 
     # ---------- 2. TASK 1: DATASET ----------
@@ -639,8 +639,8 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     _add_figure(doc, figs / "visual_comparison_part2.png",
                 "Figure 11: Test license plates #07–#12 across all 7 classical enhancement methods.", width_in=6.6)
     _add_figure(doc, figs / "visual_comparison_pipelines.png",
-                "Figure 12: Bonus 4-stage readability pipelines (optional extension beyond PDF requirements) "
-                "vs. top standalone methods on plates #01–#06 — note how plate characters stand out clearly.", width_in=6.4)
+                "Figure 12: Bonus 5-stage clean readability pipelines (optional extension beyond PDF requirements) "
+                "vs. top standalone methods on plates #01–#06.", width_in=6.4)
 
     # ---------- 8. GUI & CONCLUSIONS ----------
     _add_heading_bar(doc, "8. Interactive Streamlit GUI & Conclusions", level=1)
@@ -1031,12 +1031,12 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     s14 = new_slide("Visual Comparison — Test License Plates (#07 – #12)", "08 · Qualitative Results")
     _ppt_img(s14, figs / "visual_comparison_part2.png", 0.45, 1.45, 12.4, 5.5)
 
-    # ---- Slide 15: Bonus 4-Stage Multi-Filter Pipelines (Visual Readability) ----
-    s15 = new_slide("Bonus Extension: 4-Stage Character Readability Pipelines", "09 · Optional Multi-Filter Demo")
+    # ---- Slide 15: Bonus 5-Stage Multi-Filter Pipelines (Visual Readability) ----
+    s15 = new_slide("Bonus Extension: 5-Stage Clean Readability Pipelines", "09 · Optional Multi-Filter Demo")
     _ppt_bullets(s15, [
-        ("Why Bonus Pipelines? ", "Chaining filters was not required by the spec, so we engineered 2 multi-stage classical chains to visibly reveal plate numbers on degraded & uploaded plates:"),
-        ("1) Deblur Clarity: ", "Wiener(L=17, θ=0°, K=0.03) → Median(3) → CLAHE(2.5, 4) → Unsharp(σ=2.0, α=1.5)"),
-        ("2) Low-Light Clarity: ", "Gamma(0.60) → CLAHE(3.0, 4) → Unsharp(σ=2.5, α=1.8) → Median(3)"),
+        ("Why Bonus Pipelines? ", "Chaining filters was not required by the spec, so we engineered 2 clean 5-stage classical chains to reveal plate numbers without background noise blow-up:"),
+        ("1) Deblur Clarity (5-Stage): ", "Wiener(11, 0°, K=0.03) → Median(3) → CLAHE(1.2, 8) → Unsharp(1.2, 0.8) → Gamma(1.15)"),
+        ("2) Low-Light Clarity (5-Stage): ", "Median(3) → Gamma(0.78) → CLAHE(1.5, 8) → Unsharp(1.5, 0.9) → Gaussian(3, 0.6)"),
     ], left=0.6, top=1.42, width=12.1, height=2.1, font_size=17, space_after=6)
     _ppt_img(s15, figs / "visual_comparison_pipelines.png", 0.55, 3.65, 12.2, 3.35)
 
