@@ -27,37 +27,37 @@
   },
   "pipelines": {
     "pipe_deblur_clarity": {
+      "wiener": {
+        "length": 17,
+        "angle": 0,
+        "k": 0.03
+      },
       "median": {
         "ksize": 3
       },
-      "wiener": {
-        "length": 5,
-        "angle": 0,
-        "k": 0.04
-      },
       "clahe": {
-        "clip_limit": 2.0,
+        "clip_limit": 2.5,
         "tile_grid": 4
       },
       "unsharp": {
         "sigma": 2.0,
-        "amount": 1.3
+        "amount": 1.5
       }
     },
     "pipe_lowlight_clarity": {
-      "median": {
-        "ksize": 3
-      },
       "gamma": {
-        "gamma": 0.65
+        "gamma": 0.6
       },
       "clahe": {
-        "clip_limit": 2.2,
+        "clip_limit": 3.0,
         "tile_grid": 4
       },
       "unsharp": {
-        "sigma": 2.0,
-        "amount": 1.2
+        "sigma": 2.5,
+        "amount": 1.8
+      },
+      "median": {
+        "ksize": 3
       }
     }
   },

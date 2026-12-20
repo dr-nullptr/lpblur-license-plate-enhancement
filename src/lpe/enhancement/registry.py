@@ -60,34 +60,34 @@ TECHNIQUES: dict[str, Technique] = {
 PIPELINES: dict[str, dict[str, Any]] = {
     "pipe_deblur_clarity": {
         "name": "Deblur Clarity (4-Stage)",
-        "steps": ["median", "wiener", "clahe", "unsharp"],
+        "steps": ["wiener", "median", "clahe", "unsharp"],
         "defaults": {
+            "wiener": {"length": 17, "angle": 0, "k": 0.03},
             "median": {"ksize": 3},
-            "wiener": {"length": 5, "angle": 0, "k": 0.04},
-            "clahe": {"clip_limit": 2.0, "tile_grid": 4},
-            "unsharp": {"sigma": 2.0, "amount": 1.3},
+            "clahe": {"clip_limit": 2.5, "tile_grid": 4},
+            "unsharp": {"sigma": 2.0, "amount": 1.5},
         },
         "description": (
-            "4-stage readability pipeline for motion-blurred plates: edge-preserving "
-            "Median denoising prevents noise amplification, Wiener deconvolution reverses "
-            "horizontal motion blur, tile-wise CLAHE restores character contrast, and "
-            "stroke-scale Unsharp Masking crisps digit edges."
+            "4-stage readability pipeline for motion-blurred plates: Wiener deconvolution "
+            "(L=17, θ=0°, K=0.03) reverses typical horizontal car motion, post-Wiener Median(3) "
+            "suppresses ringing/speckle before contrast boosting, tile-wise CLAHE restores "
+            "character-to-plate separation, and stroke-scale Unsharp Masking crisps digit edges."
         ),
     },
     "pipe_lowlight_clarity": {
         "name": "Low-Light Clarity (4-Stage)",
-        "steps": ["median", "gamma", "clahe", "unsharp"],
+        "steps": ["gamma", "clahe", "unsharp", "median"],
         "defaults": {
+            "gamma": {"gamma": 0.60},
+            "clahe": {"clip_limit": 3.0, "tile_grid": 4},
+            "unsharp": {"sigma": 2.5, "amount": 1.8},
             "median": {"ksize": 3},
-            "gamma": {"gamma": 0.65},
-            "clahe": {"clip_limit": 2.2, "tile_grid": 4},
-            "unsharp": {"sigma": 2.0, "amount": 1.2},
         },
         "description": (
-            "4-stage readability pipeline for dark / low-light plates: Median suppresses "
-            "dark sensor speckle, Gamma (γ=0.65) lifts shadowed characters, CLAHE boosts "
-            "local digit-to-plate separation, and stroke-scale Unsharp Masking sharpens "
-            "characters so numbers stand out clearly."
+            "4-stage readability pipeline for dark / low-light plates: Gamma (γ=0.60) lifts "
+            "shadowed digits, CLAHE (clip=3.0, 4×4 tiles) maximizes local character separation, "
+            "stroke-scale Unsharp Masking (σ=2.5, α=1.8) strengthens strokes, and a final "
+            "edge-preserving Median(3) cleans background grain without blurring characters."
         ),
     },
 }

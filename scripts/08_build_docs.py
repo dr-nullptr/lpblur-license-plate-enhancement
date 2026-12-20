@@ -1035,8 +1035,8 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     s15 = new_slide("Bonus Extension: 4-Stage Character Readability Pipelines", "09 · Optional Multi-Filter Demo")
     _ppt_bullets(s15, [
         ("Why Bonus Pipelines? ", "Chaining filters was not required by the spec, so we engineered 2 multi-stage classical chains to visibly reveal plate numbers on degraded & uploaded plates:"),
-        ("1) Deblur Clarity: ", "Median(3) → Wiener(5, 0°, K=0.04) → CLAHE(2.0, 4) → Unsharp(σ=2.0, α=1.3)"),
-        ("2) Low-Light Clarity: ", "Median(3) → Gamma(0.65) → CLAHE(2.2, 4) → Unsharp(σ=2.0, α=1.2)"),
+        ("1) Deblur Clarity: ", "Wiener(L=17, θ=0°, K=0.03) → Median(3) → CLAHE(2.5, 4) → Unsharp(σ=2.0, α=1.5)"),
+        ("2) Low-Light Clarity: ", "Gamma(0.60) → CLAHE(3.0, 4) → Unsharp(σ=2.5, α=1.8) → Median(3)"),
     ], left=0.6, top=1.42, width=12.1, height=2.1, font_size=17, space_after=6)
     _ppt_img(s15, figs / "visual_comparison_pipelines.png", 0.55, 3.65, 12.2, 3.35)
 
