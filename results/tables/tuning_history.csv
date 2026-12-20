@@ -1,0 +1,208 @@
+method,params,score
+hist_eq,{},0.42828010880382306
+clahe,"{'clip_limit': 1.0, 'tile_grid': 2}",0.6711419843312666
+clahe,"{'clip_limit': 1.0, 'tile_grid': 4}",0.6797966422585279
+clahe,"{'clip_limit': 1.0, 'tile_grid': 8}",0.6885730215456186
+clahe,"{'clip_limit': 2.0, 'tile_grid': 2}",0.5951481956977058
+clahe,"{'clip_limit': 2.0, 'tile_grid': 4}",0.6104219867370635
+clahe,"{'clip_limit': 2.0, 'tile_grid': 8}",0.6309606693744916
+clahe,"{'clip_limit': 3.0, 'tile_grid': 2}",0.5380685745911152
+clahe,"{'clip_limit': 3.0, 'tile_grid': 4}",0.5501035111880077
+clahe,"{'clip_limit': 3.0, 'tile_grid': 8}",0.5748564348554677
+clahe,"{'clip_limit': 4.0, 'tile_grid': 2}",0.49923522081140637
+clahe,"{'clip_limit': 4.0, 'tile_grid': 4}",0.5046825134966988
+clahe,"{'clip_limit': 4.0, 'tile_grid': 8}",0.5123584462016123
+gamma,{'gamma': 0.4},0.5180863603952521
+gamma,{'gamma': 0.5},0.5678420751889418
+gamma,{'gamma': 0.6},0.6164058059568779
+gamma,{'gamma': 0.7},0.6599025121703442
+gamma,{'gamma': 0.8},0.6941366327966823
+gamma,{'gamma': 0.9},0.7152182929832611
+gamma,{'gamma': 1.0},0.7199867185382421
+gamma,{'gamma': 1.2},0.681403392267219
+gamma,{'gamma': 1.5},0.5606495271381324
+unsharp,"{'sigma': 0.5, 'amount': 0.3}",0.7199716645601797
+unsharp,"{'sigma': 0.5, 'amount': 0.6}",0.7197788359249332
+unsharp,"{'sigma': 0.5, 'amount': 1.0}",0.7187713475461515
+unsharp,"{'sigma': 0.5, 'amount': 1.5}",0.7173793186493655
+unsharp,"{'sigma': 0.5, 'amount': 2.0}",0.7152190056327165
+unsharp,"{'sigma': 1.0, 'amount': 0.3}",0.7192379860755098
+unsharp,"{'sigma': 1.0, 'amount': 0.6}",0.7160963990265087
+unsharp,"{'sigma': 1.0, 'amount': 1.0}",0.7114227080663774
+unsharp,"{'sigma': 1.0, 'amount': 1.5}",0.7053336149745927
+unsharp,"{'sigma': 1.0, 'amount': 2.0}",0.6985734147103423
+unsharp,"{'sigma': 1.5, 'amount': 0.3}",0.7180010947610393
+unsharp,"{'sigma': 1.5, 'amount': 0.6}",0.7130820650048804
+unsharp,"{'sigma': 1.5, 'amount': 1.0}",0.706631545467464
+unsharp,"{'sigma': 1.5, 'amount': 1.5}",0.6976597407010711
+unsharp,"{'sigma': 1.5, 'amount': 2.0}",0.6875065362861887
+unsharp,"{'sigma': 2.0, 'amount': 0.3}",0.7166547898548611
+unsharp,"{'sigma': 2.0, 'amount': 0.6}",0.7106924229188732
+unsharp,"{'sigma': 2.0, 'amount': 1.0}",0.7025687211123022
+unsharp,"{'sigma': 2.0, 'amount': 1.5}",0.6907745840137566
+unsharp,"{'sigma': 2.0, 'amount': 2.0}",0.6773936047772319
+unsharp,"{'sigma': 3.0, 'amount': 0.3}",0.7144584020785043
+unsharp,"{'sigma': 3.0, 'amount': 0.6}",0.7067948707263724
+unsharp,"{'sigma': 3.0, 'amount': 1.0}",0.6949028267266937
+unsharp,"{'sigma': 3.0, 'amount': 1.5}",0.6773452830672655
+unsharp,"{'sigma': 3.0, 'amount': 2.0}",0.6575846098032782
+wiener,"{'length': 3, 'angle': 0, 'k': 0.005}",0.695919966172821
+wiener,"{'length': 3, 'angle': 0, 'k': 0.01}",0.7038028539010518
+wiener,"{'length': 3, 'angle': 0, 'k': 0.03}",0.711054032687317
+wiener,"{'length': 3, 'angle': 0, 'k': 0.08}",0.7128185768481984
+wiener,"{'length': 3, 'angle': 0, 'k': 0.2}",0.7040320574133881
+wiener,"{'length': 3, 'angle': 30, 'k': 0.005}",0.684952734160746
+wiener,"{'length': 3, 'angle': 30, 'k': 0.01}",0.6958436545837693
+wiener,"{'length': 3, 'angle': 30, 'k': 0.03}",0.7075150245935926
+wiener,"{'length': 3, 'angle': 30, 'k': 0.08}",0.7119443332422218
+wiener,"{'length': 3, 'angle': 30, 'k': 0.2}",0.7043690995233798
+wiener,"{'length': 3, 'angle': 60, 'k': 0.005}",0.656343376124597
+wiener,"{'length': 3, 'angle': 60, 'k': 0.01}",0.6835835976281567
+wiener,"{'length': 3, 'angle': 60, 'k': 0.03}",0.7053050226214646
+wiener,"{'length': 3, 'angle': 60, 'k': 0.08}",0.7113004131432533
+wiener,"{'length': 3, 'angle': 60, 'k': 0.2}",0.704154122017365
+wiener,"{'length': 3, 'angle': 90, 'k': 0.005}",0.6633912340702339
+wiener,"{'length': 3, 'angle': 90, 'k': 0.01}",0.6892193316956325
+wiener,"{'length': 3, 'angle': 90, 'k': 0.03}",0.7080952790430841
+wiener,"{'length': 3, 'angle': 90, 'k': 0.08}",0.7123229653287096
+wiener,"{'length': 3, 'angle': 90, 'k': 0.2}",0.7043312506026738
+wiener,"{'length': 3, 'angle': 120, 'k': 0.005}",0.656366440300532
+wiener,"{'length': 3, 'angle': 120, 'k': 0.01}",0.6836096697239301
+wiener,"{'length': 3, 'angle': 120, 'k': 0.03}",0.7053247299211511
+wiener,"{'length': 3, 'angle': 120, 'k': 0.08}",0.7113048671937774
+wiener,"{'length': 3, 'angle': 120, 'k': 0.2}",0.7041450948623632
+wiener,"{'length': 3, 'angle': 150, 'k': 0.005}",0.6849677052585489
+wiener,"{'length': 3, 'angle': 150, 'k': 0.01}",0.6958590754736902
+wiener,"{'length': 3, 'angle': 150, 'k': 0.03}",0.7074996165901662
+wiener,"{'length': 3, 'angle': 150, 'k': 0.08}",0.7119309969992402
+wiener,"{'length': 3, 'angle': 150, 'k': 0.2}",0.7043458010111133
+wiener,"{'length': 5, 'angle': 0, 'k': 0.005}",0.6713097905411416
+wiener,"{'length': 5, 'angle': 0, 'k': 0.01}",0.6883171071772971
+wiener,"{'length': 5, 'angle': 0, 'k': 0.03}",0.7051137649527404
+wiener,"{'length': 5, 'angle': 0, 'k': 0.08}",0.7109564828084126
+wiener,"{'length': 5, 'angle': 0, 'k': 0.2}",0.7036957754443972
+wiener,"{'length': 5, 'angle': 30, 'k': 0.005}",0.6443524270925065
+wiener,"{'length': 5, 'angle': 30, 'k': 0.01}",0.6738552095437168
+wiener,"{'length': 5, 'angle': 30, 'k': 0.03}",0.7000839124584068
+wiener,"{'length': 5, 'angle': 30, 'k': 0.08}",0.7097379255259341
+wiener,"{'length': 5, 'angle': 30, 'k': 0.2}",0.703981382104697
+wiener,"{'length': 5, 'angle': 60, 'k': 0.005}",0.6140022716386816
+wiener,"{'length': 5, 'angle': 60, 'k': 0.01}",0.659173561465153
+wiener,"{'length': 5, 'angle': 60, 'k': 0.03}",0.6975940236791045
+wiener,"{'length': 5, 'angle': 60, 'k': 0.08}",0.7097091122479958
+wiener,"{'length': 5, 'angle': 60, 'k': 0.2}",0.7044554419269782
+wiener,"{'length': 5, 'angle': 90, 'k': 0.005}",0.6207004934730123
+wiener,"{'length': 5, 'angle': 90, 'k': 0.01}",0.6636852526744247
+wiener,"{'length': 5, 'angle': 90, 'k': 0.03}",0.6996572893915662
+wiener,"{'length': 5, 'angle': 90, 'k': 0.08}",0.7104396522129253
+wiener,"{'length': 5, 'angle': 90, 'k': 0.2}",0.7045951419452469
+wiener,"{'length': 5, 'angle': 120, 'k': 0.005}",0.6140603888556088
+wiener,"{'length': 5, 'angle': 120, 'k': 0.01}",0.6592017130088139
+wiener,"{'length': 5, 'angle': 120, 'k': 0.03}",0.6976296939590471
+wiener,"{'length': 5, 'angle': 120, 'k': 0.08}",0.7097225243304027
+wiener,"{'length': 5, 'angle': 120, 'k': 0.2}",0.7044250926630248
+wiener,"{'length': 5, 'angle': 150, 'k': 0.005}",0.6443911677677558
+wiener,"{'length': 5, 'angle': 150, 'k': 0.01}",0.6738987082087273
+wiener,"{'length': 5, 'angle': 150, 'k': 0.03}",0.7000734166486909
+wiener,"{'length': 5, 'angle': 150, 'k': 0.08}",0.7097221052409982
+wiener,"{'length': 5, 'angle': 150, 'k': 0.2}",0.7039498529705044
+wiener,"{'length': 7, 'angle': 0, 'k': 0.005}",0.6513115169586807
+wiener,"{'length': 7, 'angle': 0, 'k': 0.01}",0.6755362460502653
+wiener,"{'length': 7, 'angle': 0, 'k': 0.03}",0.6998879248539549
+wiener,"{'length': 7, 'angle': 0, 'k': 0.08}",0.7089751981839951
+wiener,"{'length': 7, 'angle': 0, 'k': 0.2}",0.7031550043921057
+wiener,"{'length': 7, 'angle': 30, 'k': 0.005}",0.6148835783117828
+wiener,"{'length': 7, 'angle': 30, 'k': 0.01}",0.657710425070011
+wiener,"{'length': 7, 'angle': 30, 'k': 0.03}",0.6959072503424887
+wiener,"{'length': 7, 'angle': 30, 'k': 0.08}",0.7087401161006702
+wiener,"{'length': 7, 'angle': 30, 'k': 0.2}",0.7040578927742048
+wiener,"{'length': 7, 'angle': 60, 'k': 0.005}",0.5821238224678484
+wiener,"{'length': 7, 'angle': 60, 'k': 0.01}",0.641824186112207
+wiener,"{'length': 7, 'angle': 60, 'k': 0.03}",0.6930810338512251
+wiener,"{'length': 7, 'angle': 60, 'k': 0.08}",0.7091339161154656
+wiener,"{'length': 7, 'angle': 60, 'k': 0.2}",0.7052243919318733
+wiener,"{'length': 7, 'angle': 90, 'k': 0.005}",0.5889157642871624
+wiener,"{'length': 7, 'angle': 90, 'k': 0.01}",0.6435691826233362
+wiener,"{'length': 7, 'angle': 90, 'k': 0.03}",0.6929192444403884
+wiener,"{'length': 7, 'angle': 90, 'k': 0.08}",0.7093071027172321
+wiener,"{'length': 7, 'angle': 90, 'k': 0.2}",0.7053651443383452
+wiener,"{'length': 7, 'angle': 120, 'k': 0.005}",0.5825677281928981
+wiener,"{'length': 7, 'angle': 120, 'k': 0.01}",0.642223978057643
+wiener,"{'length': 7, 'angle': 120, 'k': 0.03}",0.6934028387848223
+wiener,"{'length': 7, 'angle': 120, 'k': 0.08}",0.7092873125945556
+wiener,"{'length': 7, 'angle': 120, 'k': 0.2}",0.7051768687829096
+wiener,"{'length': 7, 'angle': 150, 'k': 0.005}",0.6152769317806807
+wiener,"{'length': 7, 'angle': 150, 'k': 0.01}",0.6579160152200698
+wiener,"{'length': 7, 'angle': 150, 'k': 0.03}",0.6959614260620396
+wiener,"{'length': 7, 'angle': 150, 'k': 0.08}",0.7087313286675165
+wiener,"{'length': 7, 'angle': 150, 'k': 0.2}",0.704000785464028
+wiener,"{'length': 9, 'angle': 0, 'k': 0.005}",0.6314540040740517
+wiener,"{'length': 9, 'angle': 0, 'k': 0.01}",0.6631084475264483
+wiener,"{'length': 9, 'angle': 0, 'k': 0.03}",0.6947456708473319
+wiener,"{'length': 9, 'angle': 0, 'k': 0.08}",0.7068482002679135
+wiener,"{'length': 9, 'angle': 0, 'k': 0.2}",0.7026420547488537
+wiener,"{'length': 9, 'angle': 30, 'k': 0.005}",0.5976432112179051
+wiener,"{'length': 9, 'angle': 30, 'k': 0.01}",0.6457267014986707
+wiener,"{'length': 9, 'angle': 30, 'k': 0.03}",0.6897252907774405
+wiener,"{'length': 9, 'angle': 30, 'k': 0.08}",0.7065196263390319
+wiener,"{'length': 9, 'angle': 30, 'k': 0.2}",0.7038366946406476
+wiener,"{'length': 9, 'angle': 60, 'k': 0.005}",0.5682255738871047
+wiener,"{'length': 9, 'angle': 60, 'k': 0.01}",0.6301873938174527
+wiener,"{'length': 9, 'angle': 60, 'k': 0.03}",0.6872443761947514
+wiener,"{'length': 9, 'angle': 60, 'k': 0.08}",0.7078498204679535
+wiener,"{'length': 9, 'angle': 60, 'k': 0.2}",0.7058540263757381
+wiener,"{'length': 9, 'angle': 90, 'k': 0.005}",0.5679149583483598
+wiener,"{'length': 9, 'angle': 90, 'k': 0.01}",0.6281665163408812
+wiener,"{'length': 9, 'angle': 90, 'k': 0.03}",0.6864037146620139
+wiener,"{'length': 9, 'angle': 90, 'k': 0.08}",0.7079365518760639
+wiener,"{'length': 9, 'angle': 90, 'k': 0.2}",0.7059114421118158
+wiener,"{'length': 9, 'angle': 120, 'k': 0.005}",0.5700320910917214
+wiener,"{'length': 9, 'angle': 120, 'k': 0.01}",0.6319423895323026
+wiener,"{'length': 9, 'angle': 120, 'k': 0.03}",0.6883372164038173
+wiener,"{'length': 9, 'angle': 120, 'k': 0.08}",0.7081552663389998
+wiener,"{'length': 9, 'angle': 120, 'k': 0.2}",0.7056658769620295
+wiener,"{'length': 9, 'angle': 150, 'k': 0.005}",0.5978329619780514
+wiener,"{'length': 9, 'angle': 150, 'k': 0.01}",0.6459581281674587
+wiener,"{'length': 9, 'angle': 150, 'k': 0.03}",0.6899283068847786
+wiener,"{'length': 9, 'angle': 150, 'k': 0.08}",0.7065753549575569
+wiener,"{'length': 9, 'angle': 150, 'k': 0.2}",0.7037702154103249
+wiener,"{'length': 13, 'angle': 0, 'k': 0.005}",0.5946590485644866
+wiener,"{'length': 13, 'angle': 0, 'k': 0.01}",0.6391623623688616
+wiener,"{'length': 13, 'angle': 0, 'k': 0.03}",0.6843551314908634
+wiener,"{'length': 13, 'angle': 0, 'k': 0.08}",0.7034948631819766
+wiener,"{'length': 13, 'angle': 0, 'k': 0.2}",0.7031643585836288
+wiener,"{'length': 13, 'angle': 30, 'k': 0.005}",0.5585241934051323
+wiener,"{'length': 13, 'angle': 30, 'k': 0.01}",0.6176225160424296
+wiener,"{'length': 13, 'angle': 30, 'k': 0.03}",0.6771656347990574
+wiener,"{'length': 13, 'angle': 30, 'k': 0.08}",0.7028949397911157
+wiener,"{'length': 13, 'angle': 30, 'k': 0.2}",0.7045925379440156
+wiener,"{'length': 13, 'angle': 60, 'k': 0.005}",0.5241488335082198
+wiener,"{'length': 13, 'angle': 60, 'k': 0.01}",0.5930418999141667
+wiener,"{'length': 13, 'angle': 60, 'k': 0.03}",0.6664718749002562
+wiener,"{'length': 13, 'angle': 60, 'k': 0.08}",0.6996237423383951
+wiener,"{'length': 13, 'angle': 60, 'k': 0.2}",0.7032874049356516
+wiener,"{'length': 13, 'angle': 90, 'k': 0.005}",0.5124001251570189
+wiener,"{'length': 13, 'angle': 90, 'k': 0.01}",0.583303473322416
+wiener,"{'length': 13, 'angle': 90, 'k': 0.03}",0.6590797053197082
+wiener,"{'length': 13, 'angle': 90, 'k': 0.08}",0.6951596859546988
+wiener,"{'length': 13, 'angle': 90, 'k': 0.2}",0.7007205131266219
+wiener,"{'length': 13, 'angle': 120, 'k': 0.005}",0.5288739051927512
+wiener,"{'length': 13, 'angle': 120, 'k': 0.01}",0.5968900456984642
+wiener,"{'length': 13, 'angle': 120, 'k': 0.03}",0.6677755831708212
+wiener,"{'length': 13, 'angle': 120, 'k': 0.08}",0.6992214379191893
+wiener,"{'length': 13, 'angle': 120, 'k': 0.2}",0.7026721366623997
+wiener,"{'length': 13, 'angle': 150, 'k': 0.005}",0.5595910286920934
+wiener,"{'length': 13, 'angle': 150, 'k': 0.01}",0.6187551910177994
+wiener,"{'length': 13, 'angle': 150, 'k': 0.03}",0.6780536518723604
+wiener,"{'length': 13, 'angle': 150, 'k': 0.08}",0.7033575006793875
+wiener,"{'length': 13, 'angle': 150, 'k': 0.2}",0.7047733275115049
+gaussian,"{'ksize': 3, 'sigma': 0.5}",0.7206854267917951
+gaussian,"{'ksize': 3, 'sigma': 0.8}",0.7221421975476738
+gaussian,"{'ksize': 3, 'sigma': 1.0}",0.7224612914764589
+gaussian,"{'ksize': 3, 'sigma': 1.5}",0.7226993612864291
+gaussian,"{'ksize': 5, 'sigma': 0.5}",0.7206854267917951
+gaussian,"{'ksize': 5, 'sigma': 0.8}",0.7226519968145284
+gaussian,"{'ksize': 5, 'sigma': 1.0}",0.7232740271718082
+gaussian,"{'ksize': 5, 'sigma': 1.5}",0.7240688434345653
+median,{'ksize': 3},0.721541765354867
+median,{'ksize': 5},0.7230659604048272

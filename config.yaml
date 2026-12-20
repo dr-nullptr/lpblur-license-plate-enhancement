@@ -1,0 +1,55 @@
+# ============================================================
+#  LPBlur Grayscale License Plate Enhancement - configuration
+# ============================================================
+seed: 42
+
+paths:
+  raw_dir: data/raw              # extracted LPBlur dataset
+  subset_dir: data/subset        # grayscale subset (val/test)
+  results_dir: results
+  figures_dir: results/figures
+  tables_dir: results/tables
+  params_file: results/params/best_params.json
+  docs_dir: docs
+
+subset:
+  total_pairs: 1000              # >= 500 required
+  val_ratio: 0.30                # used ONLY for parameter tuning
+  stratify_by_condition: true
+  # When raw LPBlur has no condition folders, classify by sharp mean luminance:
+  # mean < low_light_threshold -> "low_light", else "normal"
+  low_light_threshold: 80.0
+
+grayscale:
+  # identical luminance transform for blurred & sharp (ITU-R BT.601)
+  weights: [0.299, 0.587, 0.114]
+
+tuning:
+  metric: ssim                   # objective maximised on the validation split
+  max_val_images: 300
+
+# Parameter grids searched on the validation split
+grids:
+  hist_eq: {}
+  clahe:
+    clip_limit: [1.0, 2.0, 3.0, 4.0]
+    tile_grid: [2, 4, 8]
+  gamma:
+    gamma: [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.2, 1.5]
+  unsharp:
+    sigma: [0.5, 1.0, 1.5, 2.0, 3.0]
+    amount: [0.3, 0.6, 1.0, 1.5, 2.0]
+  wiener:
+    length: [3, 5, 7, 9, 13]
+    angle: [0, 30, 60, 90, 120, 150]
+    k: [0.005, 0.01, 0.03, 0.08, 0.2]
+  gaussian:
+    ksize: [3, 5]
+    sigma: [0.5, 0.8, 1.0, 1.5]
+  median:
+    ksize: [3, 5]
+
+ocr:
+  languages: [ch_sim, en]
+  gpu: false
+  max_images: 80                 # 40 normal + 40 low-light stratified test sample (fast on CPU)

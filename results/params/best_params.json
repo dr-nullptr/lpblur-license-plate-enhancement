@@ -1,0 +1,59 @@
+{
+  "techniques": {
+    "hist_eq": {},
+    "clahe": {
+      "clip_limit": 1.0,
+      "tile_grid": 8
+    },
+    "gamma": {
+      "gamma": 0.9
+    },
+    "unsharp": {
+      "sigma": 0.5,
+      "amount": 0.3
+    },
+    "wiener": {
+      "length": 3,
+      "angle": 0,
+      "k": 0.08
+    },
+    "gaussian": {
+      "ksize": 5,
+      "sigma": 1.5
+    },
+    "median": {
+      "ksize": 5
+    }
+  },
+  "pipelines": {
+    "pipe_deblur": {
+      "wiener": {
+        "length": 3,
+        "angle": 0,
+        "k": 0.08
+      },
+      "clahe": {
+        "clip_limit": 1.0,
+        "tile_grid": 8
+      },
+      "unsharp": {
+        "sigma": 0.5,
+        "amount": 0.3
+      }
+    },
+    "pipe_lowlight": {
+      "median": {
+        "ksize": 5
+      },
+      "gamma": {
+        "gamma": 0.9
+      },
+      "clahe": {
+        "clip_limit": 1.0,
+        "tile_grid": 8
+      }
+    }
+  },
+  "objective": "ssim",
+  "n_val": 300
+}
