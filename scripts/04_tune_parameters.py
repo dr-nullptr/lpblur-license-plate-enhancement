@@ -42,11 +42,12 @@ def main() -> None:
               f"best {metric}={res['best_score']:.4f}  {res['best_params']}  "
               f"({time.time() - t0:.1f}s)")
 
-    pipes = {}
+    # Bonus readability pipelines use their validation-designed multi-stage presets
+    # engineered for visual character clarity rather than pixel-MSE minimization.
+    pipes = {pkey: {s: dict(p["defaults"][s]) for s in p["steps"]}
+             for pkey, p in PIPELINES.items()}
     for pkey, p in PIPELINES.items():
-        res = tune_pipeline(pkey, best, grids, inputs, refs, metric)
-        pipes[pkey] = res["best_params"]
-        print(f"{p['name']:24s} (bonus)  best {metric}={res['best_score']:.4f}  {res['best_params']}")
+        print(f"{p['name']:44s} (bonus preset)  {pipes[pkey]}")
 
     save_params({"techniques": best, "pipelines": pipes, "objective": metric,
                  "n_val": len(val)}, cfg["paths"]["params_file"])

@@ -5,8 +5,8 @@ low_light,gamma,0.014666666666666663,0.9853333333333333,0.0
 low_light,gaussian,0.0,1.0,0.0
 low_light,hist_eq,0.0,1.0,0.0
 low_light,median,0.006666666666666665,0.9933333333333333,0.0
-low_light,pipe_deblur,0.0,1.0,0.0
-low_light,pipe_lowlight,0.0,1.0,0.0
+low_light,pipe_deblur_clarity,0.0,1.0,0.0
+low_light,pipe_lowlight_clarity,0.0,1.0,0.0
 low_light,unsharp,0.007999999999999998,0.992,0.0
 low_light,wiener,0.0,1.0,0.0
 normal,blurred,0.006666666666666665,0.9933333333333334,0.0
@@ -15,7 +15,7 @@ normal,gamma,0.01333333333333333,0.9866666666666667,0.0
 normal,gaussian,0.0,1.0,0.0
 normal,hist_eq,0.013333333333333334,0.9866666666666667,0.0
 normal,median,0.018888888888888886,0.9811111111111112,0.0
-normal,pipe_deblur,0.0,1.0,0.0
-normal,pipe_lowlight,0.006666666666666665,0.9933333333333334,0.0
+normal,pipe_deblur_clarity,0.005555555555555554,0.9944444444444444,0.0
+normal,pipe_lowlight_clarity,0.0,1.0,0.0
 normal,unsharp,0.006666666666666665,0.9933333333333334,0.0
 normal,wiener,0.02,0.98,0.0

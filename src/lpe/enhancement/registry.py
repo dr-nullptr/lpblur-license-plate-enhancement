@@ -54,17 +54,41 @@ TECHNIQUES: dict[str, Technique] = {
     ]
 }
 
-# Bonus (optional) combined pipelines: ordered lists of technique keys.
+# Bonus (optional) combined pipelines: multi-stage combinations of the 7
+# classical techniques engineered specifically for visual character readability
+# on blurred and low-light plates (including newly uploaded plates in the GUI).
 PIPELINES: dict[str, dict[str, Any]] = {
-    "pipe_deblur": {
-        "name": "Wiener → CLAHE → Unsharp",
-        "steps": ["wiener", "clahe", "unsharp"],
-        "description": "Deblur first, then restore local contrast, then sharpen strokes.",
+    "pipe_deblur_clarity": {
+        "name": "Deblur Clarity (4-Stage)",
+        "steps": ["median", "wiener", "clahe", "unsharp"],
+        "defaults": {
+            "median": {"ksize": 3},
+            "wiener": {"length": 5, "angle": 0, "k": 0.04},
+            "clahe": {"clip_limit": 2.0, "tile_grid": 4},
+            "unsharp": {"sigma": 2.0, "amount": 1.3},
+        },
+        "description": (
+            "4-stage readability pipeline for motion-blurred plates: edge-preserving "
+            "Median denoising prevents noise amplification, Wiener deconvolution reverses "
+            "horizontal motion blur, tile-wise CLAHE restores character contrast, and "
+            "stroke-scale Unsharp Masking crisps digit edges."
+        ),
     },
-    "pipe_lowlight": {
-        "name": "Median → Gamma → CLAHE",
-        "steps": ["median", "gamma", "clahe"],
-        "description": "Denoise, brighten dark plates, then equalize local contrast.",
+    "pipe_lowlight_clarity": {
+        "name": "Low-Light Clarity (4-Stage)",
+        "steps": ["median", "gamma", "clahe", "unsharp"],
+        "defaults": {
+            "median": {"ksize": 3},
+            "gamma": {"gamma": 0.65},
+            "clahe": {"clip_limit": 2.2, "tile_grid": 4},
+            "unsharp": {"sigma": 2.0, "amount": 1.2},
+        },
+        "description": (
+            "4-stage readability pipeline for dark / low-light plates: Median suppresses "
+            "dark sensor speckle, Gamma (γ=0.65) lifts shadowed characters, CLAHE boosts "
+            "local digit-to-plate separation, and stroke-scale Unsharp Masking sharpens "
+            "characters so numbers stand out clearly."
+        ),
     },
 }
 
@@ -76,10 +100,13 @@ def apply_technique(key: str, img: np.ndarray, params: dict[str, Any] | None = N
 
 def apply_pipeline(key: str, img: np.ndarray,
                    params: dict[str, dict[str, Any]] | None = None) -> np.ndarray:
-    """Apply a bonus pipeline. ``params`` maps step key -> parameter dict."""
+    """Apply a bonus multi-filter pipeline. ``params`` maps step key -> parameter dict."""
+    pipe = PIPELINES[key]
+    defaults = pipe.get("defaults", {})
     out = img
-    for step in PIPELINES[key]["steps"]:
-        out = apply_technique(step, out, (params or {}).get(step))
+    for step in pipe["steps"]:
+        step_params = {**defaults.get(step, {}), **(params or {}).get(step, {})}
+        out = apply_technique(step, out, step_params)
     return out
 
 

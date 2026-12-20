@@ -26,31 +26,38 @@
     }
   },
   "pipelines": {
-    "pipe_deblur": {
+    "pipe_deblur_clarity": {
+      "median": {
+        "ksize": 3
+      },
       "wiener": {
-        "length": 3,
+        "length": 5,
         "angle": 0,
-        "k": 0.08
+        "k": 0.04
       },
       "clahe": {
-        "clip_limit": 1.0,
-        "tile_grid": 8
+        "clip_limit": 2.0,
+        "tile_grid": 4
       },
       "unsharp": {
-        "sigma": 0.5,
-        "amount": 0.3
+        "sigma": 2.0,
+        "amount": 1.3
       }
     },
-    "pipe_lowlight": {
+    "pipe_lowlight_clarity": {
       "median": {
-        "ksize": 5
+        "ksize": 3
       },
       "gamma": {
-        "gamma": 0.9
+        "gamma": 0.65
       },
       "clahe": {
-        "clip_limit": 1.0,
-        "tile_grid": 8
+        "clip_limit": 2.2,
+        "tile_grid": 4
+      },
+      "unsharp": {
+        "sigma": 2.0,
+        "amount": 1.2
       }
     }
   },

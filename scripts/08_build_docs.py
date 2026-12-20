@@ -31,7 +31,7 @@ TEAM = [
     "Mohamed Sayed Abdelrazek",
     "Mohamed Saeed Hussein",
     "Mohamed Tamer Saad",
-    "Mohamed Rafat Mohamed",
+    "Mohamed Rafat Nagib",
 ]
 TA_NAME = "Eng. Gehad Mansour"
 DEADLINE = "27/12/2026"
@@ -386,7 +386,10 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         "for blurred inputs and sharp ground-truth references. Seven required classical techniques "
         "are implemented and tuned exclusively on a dedicated 30% validation split (300 pairs); "
         "all reported metrics and OCR scores come strictly from the unseen 70% test split (700 pairs). "
-        "Two optional combined pipelines are evaluated separately as a clearly labelled bonus.",
+        "As an optional bonus beyond the PDF specification, we also engineered two 4-stage chained "
+        "classical pipelines (combining denoising, restoration/gamma, local CLAHE, and stroke-scale "
+        "unsharp masking) specifically designed to make plate numbers visually pop out on degraded "
+        "and newly uploaded images.",
     )
 
     # ---------- 2. TASK 1: DATASET ----------
@@ -636,7 +639,8 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     _add_figure(doc, figs / "visual_comparison_part2.png",
                 "Figure 11: Test license plates #07–#12 across all 7 classical enhancement methods.", width_in=6.6)
     _add_figure(doc, figs / "visual_comparison_pipelines.png",
-                "Figure 12: Optional combined pipelines (Bonus) vs. top standalone methods on plates #01–#06.", width_in=6.4)
+                "Figure 12: Bonus 4-stage readability pipelines (optional extension beyond PDF requirements) "
+                "vs. top standalone methods on plates #01–#06 — note how plate characters stand out clearly.", width_in=6.4)
 
     # ---------- 8. GUI & CONCLUSIONS ----------
     _add_heading_bar(doc, "8. Interactive Streamlit GUI & Conclusions", level=1)
@@ -1027,14 +1031,23 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     s14 = new_slide("Visual Comparison — Test License Plates (#07 – #12)", "08 · Qualitative Results")
     _ppt_img(s14, figs / "visual_comparison_part2.png", 0.45, 1.45, 12.4, 5.5)
 
-    # ---- Slide 15: Interactive Streamlit GUI & Conclusions ----
-    s15 = new_slide("Interactive Streamlit GUI & Conclusions", "09 · Demo & Wrap-Up")
+    # ---- Slide 15: Bonus 4-Stage Multi-Filter Pipelines (Visual Readability) ----
+    s15 = new_slide("Bonus Extension: 4-Stage Character Readability Pipelines", "09 · Optional Multi-Filter Demo")
     _ppt_bullets(s15, [
-        ("Live Interactive GUI (Streamlit): ", "Browse dataset or upload plates, tune sliders live, inspect histograms & instant PSNR/SSIM/MSE, compare all methods in a grid, run EasyOCR, and export PNGs."),
+        ("Why Bonus Pipelines? ", "Chaining filters was not required by the spec, so we engineered 2 multi-stage classical chains to visibly reveal plate numbers on degraded & uploaded plates:"),
+        ("1) Deblur Clarity: ", "Median(3) → Wiener(5, 0°, K=0.04) → CLAHE(2.0, 4) → Unsharp(σ=2.0, α=1.3)"),
+        ("2) Low-Light Clarity: ", "Median(3) → Gamma(0.65) → CLAHE(2.2, 4) → Unsharp(σ=2.0, α=1.2)"),
+    ], left=0.6, top=1.42, width=12.1, height=2.1, font_size=17, space_after=6)
+    _ppt_img(s15, figs / "visual_comparison_pipelines.png", 0.55, 3.65, 12.2, 3.35)
+
+    # ---- Slide 16: Interactive Streamlit GUI & Conclusions ----
+    s16 = new_slide("Interactive Streamlit GUI & Conclusions", "10 · Demo & Wrap-Up")
+    _ppt_bullets(s16, [
+        ("Live Interactive GUI (Streamlit): ", "Upload any plate or browse LPBlur, run any single filter or 4-stage Bonus Pipeline (with live stage-by-stage progression), tune sliders, inspect histograms & instant PSNR/SSIM/MSE, run EasyOCR, and export PNGs."),
         ("Key Takeaway: ", "Sharper ≠ always higher PSNR — balancing structural fidelity, noise suppression, and stroke readability is critical for ALPR."),
         ("Future Work: ", "Per-image blind PSF estimation, spatially adaptive Wiener / Richardson-Lucy deconvolution, and deep learning (LPDGAN) as an optional extension."),
         ("Thank You! ", "Ready for live Streamlit GUI demonstration and Q&A."),
-    ], font_size=21, space_after=18)
+    ], font_size=20, space_after=16)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(out_path))

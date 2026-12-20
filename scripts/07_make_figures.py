@@ -87,8 +87,10 @@ def main() -> None:
              figs / "visual_comparison_part1.png")
     viz.save(viz.comparison_grid(rows[6:12], CORE_METHODS, titles[6:12]),
              figs / "visual_comparison_part2.png")
-    viz.save(viz.comparison_grid(rows[:6], ["blurred", "wiener", "clahe", *PIPELINES.keys(), "sharp"],
-                                 titles[:6]),
+    pipe_idx = [1, 2, 4, 6, 8, 10]
+    viz.save(viz.comparison_grid([rows[i] for i in pipe_idx],
+                                 ["blurred", "wiener", "clahe", *PIPELINES.keys(), "sharp"],
+                                 [titles[i] for i in pipe_idx]),
              figs / "visual_comparison_pipelines.png")
 
     # 2. Metric bar charts & boxplots

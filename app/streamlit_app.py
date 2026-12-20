@@ -93,48 +93,51 @@ def plot_histogram(img: np.ndarray, color: str = "#3B82F6", title: str = ""):
     return fig
 
 
-def render_parameter_controls(method_key: str, tuned_params: dict) -> dict:
+def render_parameter_controls(method_key: str, tuned_params: dict, prefix: str = "") -> dict:
     """Interactive sliders for the chosen technique or bonus pipeline."""
+    kp = f"{prefix}{method_key}_"
     if method_key == "hist_eq":
         st.info("Histogram Equalization is parameter-free (global CDF mapping).")
         return {}
     if method_key == "clahe":
         d = tuned_params["techniques"].get("clahe", {})
-        clip = st.slider("Clip Limit", 0.5, 8.0, float(d.get("clip_limit", 2.0)), 0.5)
-        grid = st.select_slider("Tile Grid Size", [2, 4, 6, 8, 12, 16], int(d.get("tile_grid", 8)))
+        clip = st.slider("Clip Limit", 0.5, 8.0, float(d.get("clip_limit", 2.0)), 0.1, key=kp + "clip")
+        grid = st.select_slider("Tile Grid Size", [2, 4, 6, 8, 12, 16], int(d.get("tile_grid", 8)), key=kp + "grid")
         return {"clip_limit": clip, "tile_grid": grid}
     if method_key == "gamma":
         d = tuned_params["techniques"].get("gamma", {})
-        g = st.slider("Gamma (γ < 1 brightens, γ > 1 darkens)", 0.2, 2.5, float(d.get("gamma", 0.7)), 0.05)
+        g = st.slider("Gamma (γ < 1 brightens, γ > 1 darkens)", 0.2, 2.5, float(d.get("gamma", 0.7)), 0.05, key=kp + "g")
         return {"gamma": g}
     if method_key == "unsharp":
         d = tuned_params["techniques"].get("unsharp", {})
-        sigma = st.slider("Gaussian σ", 0.3, 5.0, float(d.get("sigma", 1.0)), 0.1)
-        amount = st.slider("Sharpening Amount", 0.1, 3.0, float(d.get("amount", 1.0)), 0.1)
+        sigma = st.slider("Gaussian σ", 0.3, 5.0, float(d.get("sigma", 1.0)), 0.1, key=kp + "sigma")
+        amount = st.slider("Sharpening Amount", 0.1, 3.0, float(d.get("amount", 1.0)), 0.1, key=kp + "amt")
         return {"sigma": sigma, "amount": amount}
     if method_key == "wiener":
         d = tuned_params["techniques"].get("wiener", {})
-        length = st.slider("Motion PSF Length (px)", 1, 25, int(d.get("length", 7)), 1)
-        angle = st.slider("Motion PSF Angle (°)", 0, 175, int(d.get("angle", 0)), 5)
-        k = st.slider("Noise-to-Signal Ratio K", 0.001, 0.25, float(d.get("k", 0.01)), 0.002, format="%.3f")
+        length = st.slider("Motion PSF Length (px)", 1, 25, int(d.get("length", 7)), 1, key=kp + "len")
+        angle = st.slider("Motion PSF Angle (°)", 0, 175, int(d.get("angle", 0)), 5, key=kp + "ang")
+        k = st.slider("Noise-to-Signal Ratio K", 0.001, 0.25, float(d.get("k", 0.01)), 0.002, format="%.3f", key=kp + "k")
         return {"length": length, "angle": angle, "k": k}
     if method_key == "gaussian":
         d = tuned_params["techniques"].get("gaussian", {})
-        ksize = st.select_slider("Kernel Size", [3, 5, 7, 9], int(d.get("ksize", 3)))
-        sigma = st.slider("Sigma (σ)", 0.2, 3.0, float(d.get("sigma", 1.0)), 0.1)
+        ksize = st.select_slider("Kernel Size", [3, 5, 7, 9], int(d.get("ksize", 3)), key=kp + "ks")
+        sigma = st.slider("Sigma (σ)", 0.2, 3.0, float(d.get("sigma", 1.0)), 0.1, key=kp + "sig")
         return {"ksize": ksize, "sigma": sigma}
     if method_key == "median":
         d = tuned_params["techniques"].get("median", {})
-        ksize = st.select_slider("Kernel Size", [3, 5, 7], int(d.get("ksize", 3)))
+        ksize = st.select_slider("Kernel Size", [3, 5, 7], int(d.get("ksize", 3)), key=kp + "ks")
         return {"ksize": ksize}
     if method_key in PIPELINES:
         st.caption(PIPELINES[method_key]["description"])
         p_out = {}
-        tuned_pipe = tuned_params.get("pipelines", {}).get(method_key, {})
-        for step in PIPELINES[method_key]["steps"]:
-            with st.expander(f"Step: {TECHNIQUES[step].name}", expanded=False):
-                fake_tuned = {"techniques": {step: tuned_pipe.get(step, TECHNIQUES[step].defaults)}}
-                p_out[step] = render_parameter_controls(step, fake_tuned)
+        pipe_defaults = PIPELINES[method_key].get("defaults", {})
+        tuned_pipe = tuned_params.get("pipelines", {}).get(method_key, pipe_defaults)
+        for idx, step in enumerate(PIPELINES[method_key]["steps"], 1):
+            with st.expander(f"Stage {idx}: {TECHNIQUES[step].name}", expanded=False):
+                step_init = tuned_pipe.get(step, pipe_defaults.get(step, TECHNIQUES[step].defaults))
+                fake_tuned = {"techniques": {step: step_init}}
+                p_out[step] = render_parameter_controls(step, fake_tuned, prefix=f"{method_key}_s{idx}_")
         return p_out
     return {}
 
@@ -185,10 +188,19 @@ def page_interactive(cfg: dict, tuned_params: dict, ds: SubsetDataset | None):
     user_params = render_parameter_controls(method_key, tuned_params)
 
     # Apply enhancement
+    stages: list[tuple[str, np.ndarray]] = []
     if method_key in TECHNIQUES:
         enhanced = apply_technique(method_key, blur, user_params)
     else:
-        enhanced = apply_pipeline(method_key, blur, user_params)
+        st.info(
+            f"**Bonus Multi-Filter Pipeline (Optional Extension):** {PIPELINES[method_key]['description']}"
+        )
+        cur = blur
+        stages.append(("Input (Blurred)", cur))
+        for idx, step in enumerate(PIPELINES[method_key]["steps"], 1):
+            cur = apply_technique(step, cur, user_params.get(step))
+            stages.append((f"Stage {idx}: {TECHNIQUES[step].name}", cur))
+        enhanced = cur
 
     # Live metrics row
     if sharp is not None and sharp.shape == blur.shape:
@@ -216,6 +228,15 @@ def page_interactive(cfg: dict, tuned_params: dict, ds: SubsetDataset | None):
             fig = plot_histogram(img, color=PALETTE.get(key, "#64748B"), title=f"Histogram (μ={img.mean():.1f}, σ={img.std():.1f})")
             st.pyplot(fig, use_container_width=True)
             plt.close(fig)
+
+    # Step-by-step progression strip for multi-filter bonus pipelines
+    if stages:
+        with st.expander("View Stage-by-Stage Filter Progression", expanded=True):
+            scols = st.columns(len(stages))
+            for scol, (stitle, simg) in zip(scols, stages):
+                with scol:
+                    st.caption(f"**{stitle}**")
+                    st.image(simg, clamp=True, use_container_width=True)
 
     # Export + OCR row
     exp_col, ocr_col = st.columns([1, 2])

@@ -16,7 +16,7 @@ from ..enhancement.registry import method_names  # noqa: E402
 PALETTE = {
     "blurred": "#9CA3AF", "hist_eq": "#EF4444", "clahe": "#F59E0B", "gamma": "#EAB308",
     "unsharp": "#10B981", "wiener": "#3B82F6", "gaussian": "#8B5CF6", "median": "#EC4899",
-    "pipe_deblur": "#0EA5E9", "pipe_lowlight": "#14B8A6", "sharp": "#111827",
+    "pipe_deblur_clarity": "#0EA5E9", "pipe_lowlight_clarity": "#14B8A6", "sharp": "#111827",
 }
 COND_COLORS = {"normal": "#3B82F6", "low_light": "#F59E0B", "rain": "#10B981"}
 

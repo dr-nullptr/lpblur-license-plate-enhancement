@@ -99,6 +99,7 @@ def load_params(path: str | Path) -> dict:
         with open(path, "r", encoding="utf-8") as fh:
             return json.load(fh)
     out = {"techniques": {k: dict(t.defaults) for k, t in TECHNIQUES.items()},
-           "pipelines": {k: {s: dict(TECHNIQUES[s].defaults) for s in p["steps"]}
+           "pipelines": {k: {s: dict(p.get("defaults", {}).get(s, TECHNIQUES[s].defaults))
+                             for s in p["steps"]}
                          for k, p in PIPELINES.items()}}
     return out
