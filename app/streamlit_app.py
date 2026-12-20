@@ -115,9 +115,10 @@ def render_parameter_controls(method_key: str, tuned_params: dict, prefix: str =
         return {"sigma": sigma, "amount": amount}
     if method_key == "wiener":
         d = tuned_params["techniques"].get("wiener", {})
-        length = st.slider("Motion PSF Length (px)", 1, 25, int(d.get("length", 7)), 1, key=kp + "len")
-        angle = st.slider("Motion PSF Angle (°)", 0, 175, int(d.get("angle", 0)), 5, key=kp + "ang")
+        length = st.slider("Motion PSF Length (px)", 1, 80, int(d.get("length", 7)), 1, key=kp + "len")
+        angle = st.slider("Motion PSF Angle (°)", 0, 179, int(d.get("angle", 0)), 1, key=kp + "ang")
         k = st.slider("Noise-to-Signal Ratio K", 0.001, 0.25, float(d.get("k", 0.01)), 0.002, format="%.3f", key=kp + "k")
+        st.caption("Tip: Real-world motion blur varies per plate (often 15–65 px). Match Length & Angle to the streak direction.")
         return {"length": length, "angle": angle, "k": k}
     if method_key == "gaussian":
         d = tuned_params["techniques"].get("gaussian", {})
@@ -134,7 +135,7 @@ def render_parameter_controls(method_key: str, tuned_params: dict, prefix: str =
         pipe_defaults = PIPELINES[method_key].get("defaults", {})
         tuned_pipe = tuned_params.get("pipelines", {}).get(method_key, pipe_defaults)
         for idx, step in enumerate(PIPELINES[method_key]["steps"], 1):
-            with st.expander(f"Stage {idx}: {TECHNIQUES[step].name}", expanded=False):
+            with st.expander(f"Stage {idx}: {TECHNIQUES[step].name}", expanded=(step in ("wiener", "gamma"))):
                 step_init = tuned_pipe.get(step, pipe_defaults.get(step, TECHNIQUES[step].defaults))
                 fake_tuned = {"techniques": {step: step_init}}
                 p_out[step] = render_parameter_controls(step, fake_tuned, prefix=f"{method_key}_s{idx}_")
