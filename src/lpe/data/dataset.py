@@ -1,4 +1,3 @@
-"""LPBlur dataset discovery, pairing, stratified subset selection and loading."""
 from __future__ import annotations
 
 import json
@@ -19,14 +18,13 @@ SHARP_TOKENS = ("sharp", "gt", "clear", "target", "hq", "groundtruth", "ground_t
 @dataclass
 class Pair:
     pair_id: str
-    blur: str            # path to blurred image
-    sharp: str           # path to sharp reference
-    condition: str       # normal | low_light | rain
-    source_split: str    # train | test (original dataset split)
-    split: str = ""      # val | test (our split)
+    blur: str
+    sharp: str
+    condition: str
+    source_split: str
+    split: str = ""
 
 
-# ---------------------------------------------------------------- discovery
 def _role(path: Path) -> str | None:
     parts = [p.lower() for p in path.parts]
     for part in reversed(parts[:-1]):
@@ -52,11 +50,6 @@ def _source_split(path: Path) -> str:
 
 
 def discover_pairs(raw_dir: str | Path) -> list[Pair]:
-    """Find all (blurred, sharp) image pairs below ``raw_dir``.
-
-    Images are paired when they share the same file stem and the same
-    parent directory structure apart from the blur/sharp folder.
-    """
     raw_dir = Path(raw_dir)
     blur, sharp = {}, {}
     for p in raw_dir.rglob("*"):
@@ -81,13 +74,6 @@ def discover_pairs(raw_dir: str | Path) -> list[Pair]:
 def classify_illumination(pairs: list[Pair], threshold: float = 80.0,
                           sample_pool: int = 3000, seed: int = 42,
                           weights=None) -> list[Pair]:
-    """If all discovered pairs have a single folder-based condition, classify
-    illumination objectively from each sharp reference's mean luminance
-    (``mean < threshold`` -> ``low_light``, else ``normal``).
-
-    To stay fast on 10k+ images, inspects up to ``sample_pool`` randomly
-    selected pairs (more than enough to draw a balanced 1,000-pair subset).
-    """
     if len({p.condition for p in pairs}) > 1:
         return pairs
     rng = random.Random(seed)
@@ -100,15 +86,13 @@ def classify_illumination(pairs: list[Pair], threshold: float = 80.0,
     return pool
 
 
-# ---------------------------------------------------------------- subset
 def stratified_subset(pairs: list[Pair], total: int, val_ratio: float, seed: int) -> list[Pair]:
-    """Pick ``total`` pairs balanced across conditions, then split val/test per condition."""
     rng = random.Random(seed)
     by_cond: dict[str, list[Pair]] = {}
     for p in pairs:
         by_cond.setdefault(p.condition, []).append(p)
     conds = sorted(by_cond)
-    # equal share per condition, redistributing what small groups cannot fill
+
     remaining, quota = total, {}
     pending = sorted(conds, key=lambda c: len(by_cond[c]))
     while pending:
@@ -128,10 +112,8 @@ def stratified_subset(pairs: list[Pair], total: int, val_ratio: float, seed: int
     return chosen
 
 
-# ---------------------------------------------------------------- IO
 def read_gray(path: str | Path, weights=None) -> np.ndarray:
-    """Read an image file and convert it to uint8 grayscale (BT.601)."""
-    data = np.fromfile(str(path), dtype=np.uint8)  # unicode-safe on Windows
+    data = np.fromfile(str(path), dtype=np.uint8)
     bgr = cv2.imdecode(data, cv2.IMREAD_COLOR)
     if bgr is None:
         raise IOError(f"Cannot read image: {path}")
@@ -160,13 +142,12 @@ def load_manifest(path: str | Path) -> list[Pair]:
 
 
 def load_pair_images(root: str | Path, pair: Pair) -> tuple[np.ndarray, np.ndarray]:
-    """Load (blurred_gray, sharp_gray) of a prepared subset pair."""
     root = Path(root)
     imgs = []
     for role in ("blur", "sharp"):
         p = root / pair.split / role / f"{pair.pair_id}.png"
         img = cv2.imread(str(p), cv2.IMREAD_GRAYSCALE)
-        if img is None:  # non-ASCII paths on Windows
+        if img is None:
             img = cv2.imdecode(np.fromfile(str(p), dtype=np.uint8), cv2.IMREAD_GRAYSCALE)
         if img is None:
             raise IOError(f"Cannot read image: {p}")
@@ -175,11 +156,6 @@ def load_pair_images(root: str | Path, pair: Pair) -> tuple[np.ndarray, np.ndarr
 
 
 class SubsetDataset:
-    """Grayscale subset prepared by ``scripts/02_prepare_subset.py``.
-
-    Layout:  subset_dir/{val,test}/{blur,sharp}/<pair_id>.png + manifest.json
-    """
-
     def __init__(self, subset_dir: str | Path):
         self.root = Path(subset_dir)
         self.pairs = load_manifest(self.root / "manifest.json")
@@ -193,7 +169,6 @@ class SubsetDataset:
         return self.root / pair.split / role / f"{pair.pair_id}.png"
 
     def load(self, pair: Pair) -> tuple[np.ndarray, np.ndarray]:
-        """Return (blurred_gray, sharp_gray) uint8 arrays."""
         return load_pair_images(self.root, pair)
 
     @property

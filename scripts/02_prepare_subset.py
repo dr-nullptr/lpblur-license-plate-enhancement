@@ -1,7 +1,3 @@
-"""Step 2 (Task 1) - Select a stratified subset, convert to grayscale, split val/test.
-
-Output:  data/subset/{val,test}/{blur,sharp}/<pair_id>.png  +  manifest.json
-"""
 from __future__ import annotations
 
 import sys
@@ -10,10 +6,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from tqdm import tqdm  # noqa: E402
+from tqdm import tqdm
 
-from lpe.config import ensure_dirs, load_config  # noqa: E402
-from lpe.data import (classify_illumination, discover_pairs, read_gray,  # noqa: E402
+from lpe.config import ensure_dirs, load_config
+from lpe.data import (classify_illumination, discover_pairs, read_gray,
                       save_manifest, stratified_subset, write_gray)
 
 
@@ -43,7 +39,6 @@ def main() -> None:
     for split in ("val", "test"):
         c = Counter(p.condition for p in sub if p.split == split)
         print(f"  {split:5s}: {sum(c.values()):4d}  {dict(c)}")
-
 
 if __name__ == "__main__":
     main()

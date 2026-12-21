@@ -1,4 +1,3 @@
-"""Batch evaluation of all methods on the TEST split."""
 from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
@@ -17,7 +16,6 @@ BASELINE = "blurred"
 
 def enhance_all(img: np.ndarray, params: dict[str, Any],
                 include_pipelines: bool = True) -> dict[str, np.ndarray]:
-    """Apply every technique (and optionally the bonus pipelines) to ``img``."""
     out = {BASELINE: img}
     for k in TECHNIQUES:
         out[k] = apply_technique(k, img, params["techniques"].get(k))
@@ -38,7 +36,7 @@ def _evaluate_pair(args) -> list[dict]:
         if with_diag:
             row.update(diagnostics(sharp, img))
         rows.append(row)
-    if with_diag:  # reference statistics for relative comparisons
+    if with_diag:
         ref = {"pair_id": ds_pair.pair_id, "condition": ds_pair.condition, "method": "sharp"}
         ref.update(all_metrics(sharp, sharp))
         ref.update(diagnostics(sharp, sharp))
@@ -48,7 +46,6 @@ def _evaluate_pair(args) -> list[dict]:
 
 def evaluate_split(ds: SubsetDataset, params: dict, split: str = "test",
                    with_diagnostics: bool = True, workers: int | None = None) -> pd.DataFrame:
-    """Per-image, per-method metrics for every pair of ``split``."""
     from dataclasses import asdict
 
     jobs = [(ds.root, asdict(p), params, with_diagnostics) for p in ds.items(split)]
@@ -68,7 +65,6 @@ def summarize(df: pd.DataFrame, by_condition: bool = False,
 
 
 def improvement_table(df: pd.DataFrame, metrics=("PSNR", "SSIM", "MSE")) -> pd.DataFrame:
-    """Mean change of each metric w.r.t. the blurred input + % of images improved."""
     d = df[df["method"] != "sharp"]
     base = d[d["method"] == BASELINE].set_index("pair_id")
     rows = []

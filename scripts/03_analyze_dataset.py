@@ -1,10 +1,3 @@
-"""Step 3 (Task 1) - Degradation and intensity-distribution analysis of the subset.
-
-Produces:
-  results/tables/dataset_stats.csv          per-image statistics
-  results/tables/degradation_summary.csv    blurred-vs-sharp quality per condition
-  results/figures/task1_*.png               galleries, histograms, distributions
-"""
 from __future__ import annotations
 
 import sys
@@ -12,13 +5,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import numpy as np
+import pandas as pd
 
-from lpe.config import ensure_dirs, load_config  # noqa: E402
-from lpe.data import SubsetDataset  # noqa: E402
-from lpe.metrics import all_metrics, sharpness  # noqa: E402
-from lpe import visualization as viz  # noqa: E402
+from lpe.config import ensure_dirs, load_config
+from lpe.data import SubsetDataset
+from lpe.metrics import all_metrics, sharpness
+from lpe import visualization as viz
 
 
 def main() -> None:
@@ -54,7 +47,6 @@ def main() -> None:
     print(deg.round(3).to_string(index=False))
     print("\nOverall blurred vs sharp:", overall.round(4).to_dict())
 
-    # galleries: 2 examples per condition
     rng = np.random.default_rng(cfg["seed"])
     gal = []
     for cond in ds.conditions:
@@ -64,7 +56,6 @@ def main() -> None:
             gal.append((b, s, cond))
     viz.save(viz.pair_gallery(gal, ncols=2), figs / "task1_pairs_gallery.png")
 
-    # single example with histograms per condition
     for cond in ds.conditions:
         b, s = ds.load(ds.items(condition=cond)[0])
         viz.save(viz.image_with_histograms({"blurred": b, "sharp": s}),
@@ -74,7 +65,6 @@ def main() -> None:
              figs / "task1_mean_histograms.png")
     viz.save(viz.intensity_distributions(stats), figs / "task1_intensity_distributions.png")
     print(f"\nFigures saved to {figs}")
-
 
 if __name__ == "__main__":
     main()

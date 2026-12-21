@@ -1,12 +1,3 @@
-"""Step 5 (Tasks 3 & 4) - Evaluate all methods on the TEST split with frozen parameters.
-
-Produces (results/tables):
-  per_image_metrics.csv       every image x method (PSNR, SSIM, MSE + diagnostics)
-  summary_overall.csv         mean ± std per method
-  summary_by_condition.csv    mean ± std per method and lighting condition
-  improvement.csv             Δ vs. blurred input and % of images improved
-  diagnostics_summary.csv     Task 3 indicators per method (and per condition)
-"""
 from __future__ import annotations
 
 import sys
@@ -15,9 +6,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from lpe.config import ensure_dirs, load_config  # noqa: E402
-from lpe.data import SubsetDataset  # noqa: E402
-from lpe.evaluation import (evaluate_split, improvement_table, load_params,  # noqa: E402
+from lpe.config import ensure_dirs, load_config
+from lpe.data import SubsetDataset
+from lpe.evaluation import (evaluate_split, improvement_table, load_params,
                             summarize)
 
 DIAG = ["PSNR", "SSIM", "MSE", "EdgeSim", "Noise", "Sharpness", "Brightness", "Contrast"]
@@ -46,7 +37,6 @@ def main() -> None:
         tabs / "diagnostics_by_condition.csv", index=False)
 
     print("\n" + overall.sort_values("SSIM_mean", ascending=False).round(4).to_string(index=False))
-
 
 if __name__ == "__main__":
     main()

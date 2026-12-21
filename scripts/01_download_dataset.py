@@ -1,10 +1,3 @@
-"""Step 1 - Download and extract the LPBlur dataset from Google Drive.
-
-Usage:  python scripts/01_download_dataset.py
-If the automatic download fails, download the archive manually from
-https://github.com/haoyGONG/LPDGAN (Google Drive link in the README)
-and place it in data/raw/ - this script will then only extract it.
-"""
 from __future__ import annotations
 
 import sys
@@ -13,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from lpe.config import load_config  # noqa: E402
+from lpe.config import load_config
 
 GDRIVE_ID = "1ygdpsYdFVUbDoBtcTpb-D0ag9g-ONi0S"
 
@@ -41,7 +34,6 @@ def main() -> None:
         else:
             print(f"Archive {arc.name} is not a .zip - extract it manually into {raw}")
     print("Done.")
-
 
 if __name__ == "__main__":
     main()

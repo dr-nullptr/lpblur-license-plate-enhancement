@@ -1,4 +1,3 @@
-"""Classical grayscale enhancement techniques."""
 from .histogram import clahe, histogram_equalization
 from .intensity import gamma_correction
 from .registry import (PIPELINES, TECHNIQUES, Technique, apply_pipeline,

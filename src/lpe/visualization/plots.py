@@ -1,4 +1,3 @@
-"""Matplotlib figures for the report, presentation and notebook."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -7,11 +6,11 @@ from typing import Sequence
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
-from ..enhancement.registry import method_names  # noqa: E402
+from ..enhancement.registry import method_names
 
 PALETTE = {
     "blurred": "#9CA3AF", "hist_eq": "#EF4444", "clahe": "#F59E0B", "gamma": "#EAB308",
@@ -33,7 +32,6 @@ def _style():
         "axes.titleweight": "bold", "axes.grid": True, "grid.alpha": 0.25,
     })
 
-
 _style()
 
 
@@ -45,9 +43,7 @@ def save(fig, path: str | Path) -> Path:
     return path
 
 
-# ------------------------------------------------------------ Task 1
 def pair_gallery(pairs: Sequence[tuple[np.ndarray, np.ndarray, str]], ncols: int = 2):
-    """Grid of (blurred | sharp) pairs. ``pairs`` = [(blur, sharp, title), ...]."""
     n = len(pairs)
     nrows = int(np.ceil(n / ncols))
     fig, axes = plt.subplots(nrows, ncols * 2, figsize=(ncols * 5.2, nrows * 1.55))
@@ -65,7 +61,6 @@ def pair_gallery(pairs: Sequence[tuple[np.ndarray, np.ndarray, str]], ncols: int
 
 
 def image_with_histograms(imgs: dict[str, np.ndarray]):
-    """Images on the top row and their grey-level histograms below."""
     n = len(imgs)
     fig, axes = plt.subplots(2, n, figsize=(3.4 * n, 4.2),
                              gridspec_kw={"height_ratios": [1, 1.1]})
@@ -84,7 +79,6 @@ def image_with_histograms(imgs: dict[str, np.ndarray]):
 
 
 def intensity_distributions(stats: pd.DataFrame):
-    """``stats`` columns: condition, role (blur/sharp), mean, std, sharpness."""
     fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))
     for ax, col, label in zip(axes, ["mean", "std", "sharpness"],
                               ["Mean intensity", "Contrast (std)", "Sharpness (Laplacian var)"]):
@@ -102,7 +96,6 @@ def intensity_distributions(stats: pd.DataFrame):
 
 
 def mean_histograms(hists: dict[str, np.ndarray]):
-    """Average normalised grey-level histogram per (condition, role)."""
     fig, ax = plt.subplots(figsize=(8, 3.6))
     for key, h in hists.items():
         cond, role = key.split("|")
@@ -117,10 +110,8 @@ def mean_histograms(hists: dict[str, np.ndarray]):
     return fig
 
 
-# ------------------------------------------------------------ Tasks 2-3
 def comparison_grid(rows: Sequence[dict[str, np.ndarray]], methods: Sequence[str],
                     row_titles: Sequence[str] | None = None):
-    """Rows = plates, columns = methods (incl. 'blurred' and 'sharp')."""
     nr, nc = len(rows), len(methods)
     fig, axes = plt.subplots(nr, nc, figsize=(nc * 1.9, nr * 1.05 + 0.4))
     axes = np.atleast_2d(axes).reshape(nr, nc)
@@ -193,7 +184,6 @@ def metric_boxplot(df: pd.DataFrame, metric: str, order: Sequence[str]):
 
 
 def tradeoff_scatter(diag: pd.DataFrame, order: Sequence[str]):
-    """Blur reduction (sharpness) vs. noise amplification vs. edge preservation."""
     markers = ["o", "s", "^", "D", "P", "X", "v", "<", ">", "*"]
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.5))
     handles, labels = [], []

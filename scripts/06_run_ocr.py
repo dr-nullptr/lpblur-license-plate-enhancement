@@ -1,10 +1,3 @@
-"""Step 6 - OCR readability: character accuracy before vs. after enhancement.
-
-Reference text per plate = the plate label if the dataset provides one,
-otherwise the EasyOCR reading of the *sharp* reference image. Plates
-whose reference reading is unreliable (fewer than 5 characters) are
-excluded so that the comparison is fair.
-"""
 from __future__ import annotations
 
 import sys
@@ -13,14 +6,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-from tqdm import tqdm  # noqa: E402
+import numpy as np
+import pandas as pd
+from tqdm import tqdm
 
-from lpe.config import ensure_dirs, load_config  # noqa: E402
-from lpe.data import SubsetDataset  # noqa: E402
-from lpe.evaluation import enhance_all, load_params  # noqa: E402
-from lpe.ocr import char_accuracy, cer, exact_match, get_reader, read_plate  # noqa: E402
+from lpe.config import ensure_dirs, load_config
+from lpe.data import SubsetDataset
+from lpe.evaluation import enhance_all, load_params
+from lpe.ocr import char_accuracy, cer, exact_match, get_reader, read_plate
 
 MIN_REF_LEN = 5
 
@@ -73,7 +66,6 @@ def main() -> None:
     df[df["method"] != "sharp"].groupby(["condition", "method"])[["CharAcc", "CER", "Exact"]] \
         .mean().reset_index().to_csv(tabs / "ocr_by_condition.csv", index=False)
     print(summ.sort_values("CharAcc", ascending=False).round(4).to_string(index=False))
-
 
 if __name__ == "__main__":
     main()

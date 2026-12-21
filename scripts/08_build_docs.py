@@ -1,6 +1,3 @@
-"""Step 8 - Auto-generate modern Word report (docs/report.docx) and large-font
-PowerPoint deck (docs/presentation.pptx) directly from the experimental results.
-"""
 from __future__ import annotations
 
 import json
@@ -9,22 +6,22 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-import pandas as pd  # noqa: E402
-from docx import Document  # noqa: E402
-from docx.enum.table import WD_TABLE_ALIGNMENT  # noqa: E402
-from docx.enum.text import WD_ALIGN_PARAGRAPH  # noqa: E402
-from docx.oxml import OxmlElement, parse_xml  # noqa: E402
-from docx.oxml.ns import nsdecls, qn  # noqa: E402
-from docx.shared import Inches, Pt, RGBColor  # noqa: E402
-from pptx import Presentation  # noqa: E402
-from pptx.dml.color import RGBColor as PptRGB  # noqa: E402
-from pptx.enum.shapes import MSO_SHAPE  # noqa: E402
-from pptx.enum.text import PP_ALIGN  # noqa: E402
-from pptx.util import Inches as PptIn, Pt as PptPt  # noqa: E402
+import pandas as pd
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls, qn
+from docx.shared import Inches, Pt, RGBColor
+from pptx import Presentation
+from pptx.dml.color import RGBColor as PptRGB
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN
+from pptx.util import Inches as PptIn, Pt as PptPt
 
-from lpe.config import ensure_dirs, load_config  # noqa: E402
-from lpe.enhancement import PIPELINES, TECHNIQUES  # noqa: E402
-from lpe.visualization import display_name  # noqa: E402
+from lpe.config import ensure_dirs, load_config
+from lpe.enhancement import PIPELINES, TECHNIQUES
+from lpe.visualization import display_name
 
 TEAM = [
     "Mohamed Saleh Hemeda",
@@ -38,7 +35,6 @@ DEADLINE = "27/12/2026"
 PROJECT_TITLE = "Grayscale License Plate Image Enhancement for Improved Character Recognition"
 SUBTITLE = "Classical Restoration & Contrast Enhancement Study on the LPBlur Dataset"
 
-# Modern cohesive palette
 NAVY = RGBColor(0x0F, 0x25, 0x4A)
 BLUE = RGBColor(0x1D, 0x63, 0xDC)
 SLATE = RGBColor(0x33, 0x41, 0x55)
@@ -53,7 +49,6 @@ PPT_LIGHT = PptRGB(0xF1, 0xF5, 0xF9)
 PPT_WHITE = PptRGB(0xFF, 0xFF, 0xFF)
 
 
-# ================================================================ DOCX HELPERS
 def _shade_cell(cell, hex_color: str) -> None:
     tcPr = cell._tc.get_or_add_tcPr()
     tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{hex_color}"/>'))
@@ -168,7 +163,7 @@ def _add_modern_table(doc: Document, headers: list[str], rows: list[list[str]],
     tbl = doc.add_table(rows=1 + len(rows), cols=len(headers))
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     _set_table_borders(tbl)
-    # header
+
     for j, h in enumerate(headers):
         cell = tbl.cell(0, j)
         _shade_cell(cell, "0F254A")
@@ -180,7 +175,7 @@ def _add_modern_table(doc: Document, headers: list[str], rows: list[list[str]],
         r.font.bold = True
         r.font.size = Pt(9.5)
         r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-    # body
+
     for i, row in enumerate(rows):
         bg = "DBEAFE" if i == highlight_row else ("F8FAFC" if i % 2 == 1 else "FFFFFF")
         for j, val in enumerate(row):
@@ -217,7 +212,6 @@ def _add_figure(doc: Document, path: Path, caption: str, width_in: float = 6.3):
     r.font.color.rgb = MUTED
 
 
-# ================================================================ DATA LOAD
 def load_results(cfg: dict) -> dict:
     tabs = Path(cfg["paths"]["tables_dir"])
     with open(cfg["paths"]["params_file"], "r", encoding="utf-8") as fh:
@@ -237,7 +231,6 @@ def load_results(cfg: dict) -> dict:
 
 
 def compute_findings(data: dict) -> dict:
-    """Derive exact evidence-backed winners for Task 3 & conclusions."""
     summ = data["summ"]
     core = summ[summ["method"].isin(TECHNIQUES.keys())]
     base = summ[summ["method"] == "blurred"].iloc[0]
@@ -280,18 +273,16 @@ def compute_findings(data: dict) -> dict:
     }
 
 
-# ================================================================ BUILD DOCX
 def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     figs = Path(cfg["paths"]["figures_dir"])
     doc = Document()
 
-    # Margins
     for sec in doc.sections:
         sec.top_margin = Inches(0.8)
         sec.bottom_margin = Inches(0.8)
         sec.left_margin = Inches(0.85)
         sec.right_margin = Inches(0.85)
-        # subtle header & footer on non-cover pages
+
         sec.different_first_page_header_footer = True
         hdr = sec.header.paragraphs[0]
         hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -306,7 +297,6 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         fr.font.size = Pt(8.5)
         fr.font.color.rgb = MUTED
 
-    # ---------- COVER PAGE ----------
     banner = doc.add_table(rows=1, cols=1)
     banner.alignment = WD_TABLE_ALIGNMENT.CENTER
     bc = banner.cell(0, 0)
@@ -330,7 +320,6 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
 
     doc.add_paragraph()
 
-    # Key highlight strip on cover
     kpi_tbl = doc.add_table(rows=1, cols=4)
     kpi_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     kpis = [
@@ -358,7 +347,6 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
 
     doc.add_paragraph()
 
-    # Team & Supervision card
     _add_heading_bar(doc, "Project Team & Supervision", level=2)
     meta_rows = [[f"Member {i}", name] for i, name in enumerate(TEAM, 1)]
     meta_rows.append(["Teaching Assistant", TA_NAME])
@@ -368,7 +356,6 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
 
     doc.add_page_break()
 
-    # ---------- 1. EXECUTIVE SUMMARY ----------
     _add_heading_bar(doc, "1. Introduction & Objectives", level=1)
     _add_body(
         doc,
@@ -392,7 +379,6 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         "cleanly without blowing up background noise.",
     )
 
-    # ---------- 2. TASK 1: DATASET ----------
     _add_heading_bar(doc, "2. Dataset Preparation & Exploratory Analysis (Task 1)", level=1)
     _add_body(
         doc,
@@ -430,7 +416,6 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     _add_figure(doc, figs / "task1_intensity_distributions.png",
                 "Figure 3: Distribution of mean intensity, contrast (std), and sharpness (Laplacian variance) before vs. sharp reference.")
 
-    # ---------- 3. TASK 2: METHODOLOGY ----------
     _add_heading_bar(doc, "3. Enhancement Techniques & Validation Tuning (Task 2)", level=1)
     _add_body(
         doc,
@@ -469,7 +454,6 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         p_rows.append([f"{p['name']} (Bonus)", "Pipeline", p_str])
     _add_modern_table(doc, ["Method", "Category", "Validation-Tuned Parameters"], p_rows)
 
-    # ---------- 4. TASK 4: QUANTITATIVE RESULTS ----------
     _add_heading_bar(doc, "4. Quantitative Performance Evaluation (Task 4)", level=1)
     _add_body(
         doc,
@@ -527,7 +511,6 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     _add_figure(doc, figs / "metric_ssim_by_cond.png",
                 "Figure 7: Mean SSIM comparison across normal-light and low-light test plates.")
 
-    # ---------- 5. TASK 3: COMPARATIVE ANALYSIS ----------
     _add_heading_bar(doc, "5. Comparative Analysis & Discussion (Task 3)", level=1)
     _add_body(
         doc,
@@ -583,7 +566,6 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     ]
     _add_modern_table(doc, ["Technique", "Key Advantages", "Key Limitations"], adv_rows)
 
-    # ---------- 6. OCR READABILITY ----------
     if data["ocr"] is not None:
         _add_heading_bar(doc, "6. OCR Character Readability Evaluation", level=1)
         _add_body(
@@ -625,7 +607,6 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
             "restoration or deep deblurring (LPDGAN) as future work.",
         )
 
-    # ---------- 7. VISUAL COMPARISONS (>=10 EXAMPLES) ----------
     doc.add_page_break()
     _add_heading_bar(doc, "7. Visual Comparison of 12 License Plate Examples", level=1)
     _add_body(
@@ -642,7 +623,6 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
                 "Figure 12: Bonus 5-stage clean readability pipelines (optional extension beyond PDF requirements) "
                 "vs. top standalone methods on plates #01–#06.", width_in=6.4)
 
-    # ---------- 8. GUI & CONCLUSIONS ----------
     _add_heading_bar(doc, "8. Interactive Streamlit GUI & Conclusions", level=1)
     _add_body(
         doc,
@@ -675,15 +655,12 @@ def build_docx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     print(f"Saved modern Word report to {out_path}")
 
 
-# ================================================================ PPTX HELPERS
 def _ppt_header(slide, title: str, kicker: str = ""):
-    # Top accent bar
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, PptIn(0), PptIn(0), PptIn(13.333), PptIn(1.18))
     bar.fill.solid()
     bar.fill.fore_color.rgb = PPT_NAVY
     bar.line.fill.background()
 
-    # Thin electric-blue strip under header
     strip = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, PptIn(0), PptIn(1.18), PptIn(13.333), PptIn(0.06))
     strip.fill.solid()
     strip.fill.fore_color.rgb = PPT_BLUE
@@ -804,7 +781,6 @@ def _ppt_table(slide, headers: list[str], rows: list[list[str]], left=0.6, top=1
 
 
 def _ppt_img(slide, path: Path, left: float, top: float, max_w: float, max_h: float):
-    """Insert image scaled proportionally inside (max_w x max_h) inches, centered."""
     if not path.exists():
         return
     from PIL import Image as PILImage
@@ -818,7 +794,6 @@ def _ppt_img(slide, path: Path, left: float, top: float, max_w: float, max_h: fl
     slide.shapes.add_picture(str(path), PptIn(x), PptIn(y), width=PptIn(dw), height=PptIn(dh))
 
 
-# ================================================================ BUILD PPTX
 def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     figs = Path(cfg["paths"]["figures_dir"])
     prs = Presentation()
@@ -835,7 +810,6 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         _ppt_footer(s, slide_no)
         return s
 
-    # ---- Slide 1: Cover (Full Navy Hero) ----
     slide_no += 1
     s1 = prs.slides.add_slide(blank)
     bg = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, PptIn(0), PptIn(0), PptIn(13.333), PptIn(7.5))
@@ -875,7 +849,6 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     r2.font.size = PptPt(20)
     r2.font.color.rgb = PptRGB(0xCB, 0xD5, 0xE1)
 
-    # Team panel on cover
     card = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, PptIn(0.85), PptIn(4.15), PptIn(7.6), PptIn(2.65))
     card.fill.solid()
     card.fill.fore_color.rgb = PptRGB(0x1E, 0x3A, 0x6D)
@@ -898,7 +871,6 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         cr.font.size = PptPt(18)
         cr.font.color.rgb = PPT_WHITE
 
-    # Supervision panel
     scard = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, PptIn(8.75), PptIn(4.15), PptIn(3.75), PptIn(2.65))
     scard.fill.solid()
     scard.fill.fore_color.rgb = PptRGB(0x1E, 0x3A, 0x6D)
@@ -921,7 +893,6 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         rv.font.size = PptPt(18)
         rv.font.color.rgb = PPT_WHITE
 
-    # ---- Slide 2: Problem & Objectives ----
     s2 = new_slide("Problem Statement & Objectives", "01 · Motivation")
     _ppt_bullets(s2, [
         ("Real-World ALPR Challenge: ", "Traffic cameras capture motion-blurred, low-light, low-contrast license plates that break OCR."),
@@ -930,7 +901,6 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         ("Fair Evaluation Protocol: ", "Tune parameters ONLY on a 30% validation split; report PSNR, SSIM, MSE & EasyOCR readability on the unseen 70% test split."),
     ], font_size=22, space_after=18)
 
-    # ---- Slide 3: Dataset Preparation (Task 1) ----
     s3 = new_slide("LPBlur Dataset & Stratified Subset", "02 · Task 1 — Dataset Preparation")
     _ppt_card(s3, 0.7, 1.55, 2.75, 1.35, "10,408", "Total LPBlur Pairs\n(150 × 350 px)", PPT_NAVY)
     _ppt_card(s3, 3.75, 1.55, 2.75, 1.35, "1,000", "Selected Grayscale Subset\n(2× required minimum)", PPT_BLUE)
@@ -938,12 +908,10 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     _ppt_card(s3, 9.85, 1.55, 2.75, 1.35, "300 / 700", "Validation / Test Split\n(Seed = 42, Zero Leakage)", PPT_BLUE)
     _ppt_img(s3, figs / "task1_pairs_gallery.png", 0.7, 3.15, 11.9, 3.8)
 
-    # ---- Slide 4: Degradation & Intensity Analysis ----
     s4 = new_slide("Degradation & Intensity Distributions", "02 · Task 1 — Exploratory Analysis")
     _ppt_img(s4, figs / "task1_mean_histograms.png", 0.5, 1.5, 6.1, 5.2)
     _ppt_img(s4, figs / "task1_intensity_distributions.png", 6.7, 1.5, 6.1, 5.2)
 
-    # ---- Slide 5: Classical Techniques Part A ----
     s5 = new_slide("Enhancement Methods — Contrast, Intensity & Smoothing", "03 · Task 2 (Part A)")
     _ppt_bullets(s5, [
         ("Histogram Equalization (HE): ", "Global CDF remapping to stretch intensities across [0, 255]. Parameter-free, high global contrast."),
@@ -952,7 +920,6 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         ("Gaussian & Median Filters: ", "Linear low-pass smoothing (Gaussian) vs. edge-preserving rank filter (Median) for noise suppression."),
     ], font_size=22, space_after=18)
 
-    # ---- Slide 6: Classical Techniques Part B (Wiener & Unsharp) ----
     s6 = new_slide("Sharpening & Parametric Wiener Deconvolution", "03 · Task 2 (Part B)")
     _ppt_bullets(s6, [
         ("Unsharp Masking: ", "g = f + α · (f − G_σ * f). Boosts high-frequency character strokes without shifting mean brightness."),
@@ -961,7 +928,6 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         ("Known Limitations: ", "Stationary, non-adaptive, constant K & fixed global PSF — future upgrades: Adaptive Wiener or Richardson-Lucy."),
     ], font_size=21, space_after=16)
 
-    # ---- Slide 7: Validation-Only Parameter Tuning ----
     s7 = new_slide("Validation-Only Grid Search (No Test Leakage)", "04 · Experimental Setup")
     params = data["params"]
     p_rows = []
@@ -972,7 +938,6 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     _ppt_table(s7, ["Technique", "Category", "Best Parameters (Maximizing Val SSIM on 300 Pairs)"],
                p_rows, left=0.7, top=1.55, width=11.9, height=4.9, font_size=18)
 
-    # ---- Slide 8: Quantitative Results Table ----
     s8 = new_slide("Test Split Performance — PSNR, SSIM & MSE (700 Plates)", "05 · Task 4 — Quantitative Results")
     summ = data["summ"].sort_values("SSIM_mean", ascending=False).reset_index(drop=True)
     imp_map = data["imp"].set_index("method")
@@ -992,17 +957,14 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     _ppt_table(s8, ["Method (* = Bonus Pipeline)", "PSNR (dB) ↑", "SSIM ↑", "MSE ↓", "ΔSSIM vs. Blur"],
                q_rows, left=0.6, top=1.48, width=12.1, height=5.3, font_size=15, hi_row=hi)
 
-    # ---- Slide 9: Visual Metric Charts ----
     s9 = new_slide("PSNR & SSIM Comparison Across Methods", "05 · Task 4 — Metric Charts")
     _ppt_img(s9, figs / "metric_ssim_bars.png", 0.45, 1.5, 6.15, 5.2)
     _ppt_img(s9, figs / "metric_psnr_bars.png", 6.75, 1.5, 6.15, 5.2)
 
-    # ---- Slide 10: Normal vs. Low-Light Performance ----
     s10 = new_slide("Normal vs. Low-Light Performance", "06 · Task 3 — Illumination Analysis")
     _ppt_img(s10, figs / "metric_ssim_by_cond.png", 0.5, 1.5, 6.4, 5.2)
     _ppt_img(s10, figs / "tradeoff_analysis.png", 7.0, 1.5, 5.9, 5.2)
 
-    # ---- Slide 11: Answering the 4 Comparative Questions ----
     s11 = new_slide("Comparative Analysis — Answering Task 3 Questions", "06 · Task 3 — Discussion")
     _ppt_bullets(s11, [
         ("Best Character Visibility: ", f"{display_name(f['best_ssim']['method'])} leads in SSIM ({f['best_ssim']['SSIM_mean']:.4f}); CLAHE & Unsharp improve local contrast while avoiding HE's background noise."),
@@ -1011,7 +973,6 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
         ("Best Edge Preservation: ", f"{display_name(f['best_edge']['method'])} ranks #1 in Sobel edge similarity ({f['best_edge']['EdgeSim']:.4f}) against the sharp reference."),
     ], font_size=21, space_after=18)
 
-    # ---- Slide 12: OCR Readability ----
     s12 = new_slide("OCR Character Readability (EasyOCR: ch_sim + en)", "07 · Readability Evaluation")
     if data["ocr"] is not None:
         _ppt_img(s12, figs / "ocr_accuracy_bars.png", 0.55, 1.55, 6.5, 5.2)
@@ -1023,15 +984,12 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     else:
         _ppt_bullets(s12, [("OCR Evaluation: ", "Run scripts/06_run_ocr.py to populate OCR readability charts.")])
 
-    # ---- Slide 13: Visual Comparison (Plates #01–#06) ----
     s13 = new_slide("Visual Comparison — Test License Plates (#01 – #06)", "08 · Qualitative Results")
     _ppt_img(s13, figs / "visual_comparison_part1.png", 0.45, 1.45, 12.4, 5.5)
 
-    # ---- Slide 14: Visual Comparison (Plates #07–#12) ----
     s14 = new_slide("Visual Comparison — Test License Plates (#07 – #12)", "08 · Qualitative Results")
     _ppt_img(s14, figs / "visual_comparison_part2.png", 0.45, 1.45, 12.4, 5.5)
 
-    # ---- Slide 15: Bonus 5-Stage Multi-Filter Pipelines (Visual Readability) ----
     s15 = new_slide("Bonus Extension: 5-Stage Clean Readability Pipelines", "09 · Optional Multi-Filter Demo")
     _ppt_bullets(s15, [
         ("Why Bonus Pipelines? ", "Chaining filters was not required by the spec, so we engineered 2 clean 5-stage classical chains to reveal plate numbers without background noise blow-up:"),
@@ -1040,7 +998,6 @@ def build_pptx(cfg: dict, data: dict, f: dict, out_path: Path) -> None:
     ], left=0.6, top=1.42, width=12.1, height=2.1, font_size=17, space_after=6)
     _ppt_img(s15, figs / "visual_comparison_pipelines.png", 0.55, 3.65, 12.2, 3.35)
 
-    # ---- Slide 16: Interactive Streamlit GUI & Conclusions ----
     s16 = new_slide("Interactive Streamlit GUI & Conclusions", "10 · Demo & Wrap-Up")
     _ppt_bullets(s16, [
         ("Live Interactive GUI (Streamlit): ", "Upload any plate or browse LPBlur, run any single filter or 4-stage Bonus Pipeline (with live stage-by-stage progression), tune sliders, inspect histograms & instant PSNR/SSIM/MSE, run EasyOCR, and export PNGs."),
@@ -1062,7 +1019,6 @@ def main() -> None:
     findings = compute_findings(data)
     build_docx(cfg, data, findings, docs / "report.docx")
     build_pptx(cfg, data, findings, docs / "presentation.pptx")
-
 
 if __name__ == "__main__":
     main()

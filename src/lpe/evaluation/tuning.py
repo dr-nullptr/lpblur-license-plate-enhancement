@@ -1,4 +1,3 @@
-"""Parameter tuning by exhaustive grid search on the VALIDATION split only."""
 from __future__ import annotations
 
 import itertools
@@ -16,7 +15,6 @@ _POOL_DATA: dict[str, Any] = {}
 
 
 def expand_grid(grid: dict[str, list]) -> list[dict[str, Any]]:
-    """{'a': [1, 2], 'b': [3]} -> [{'a': 1, 'b': 3}, {'a': 2, 'b': 3}]"""
     if not grid:
         return [{}]
     keys = list(grid)
@@ -45,10 +43,6 @@ def _eval_combo(args) -> tuple[dict, float]:
 def grid_search(key: str, grid: dict[str, list], inputs: list[np.ndarray],
                 refs: list[np.ndarray], metric: str = "ssim",
                 workers: int | None = None) -> dict[str, Any]:
-    """Evaluate every parameter combination of technique ``key``.
-
-    Returns {'best_params', 'best_score', 'history': [(params, score), ...]}.
-    """
     combos = expand_grid(grid)
     if len(combos) == 1:
         hist = [_eval_combo_local(key, combos[0], inputs, refs, metric)]
@@ -69,11 +63,6 @@ def _eval_combo_local(key, params, inputs, refs, metric):
 def tune_pipeline(pkey: str, best: dict[str, dict], grids: dict[str, dict],
                   inputs: list[np.ndarray], refs: list[np.ndarray],
                   metric: str = "ssim", workers: int | None = None) -> dict[str, Any]:
-    """Greedy prefix tuning of a bonus pipeline.
-
-    Step 1 reuses its individually tuned parameters; every following step is
-    grid-searched on the output of the already-fixed preceding steps.
-    """
     steps = PIPELINES[pkey]["steps"]
     params: dict[str, dict] = {steps[0]: best[steps[0]]}
     current = [apply_technique(steps[0], x, params[steps[0]]) for x in inputs]
@@ -93,7 +82,6 @@ def save_params(params: dict, path: str | Path) -> None:
 
 
 def load_params(path: str | Path) -> dict:
-    """Load tuned parameters; fall back to registry defaults if not tuned yet."""
     path = Path(path)
     if path.exists():
         with open(path, "r", encoding="utf-8") as fh:

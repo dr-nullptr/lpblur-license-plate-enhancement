@@ -1,8 +1,3 @@
-"""Step 4 - Grid-search the parameters of every technique on the VALIDATION split.
-
-The test split is never touched here (project constraint: no tuning on
-test images). Best parameters are frozen to results/params/best_params.json.
-"""
 from __future__ import annotations
 
 import sys
@@ -11,12 +6,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-import pandas as pd  # noqa: E402
+import pandas as pd
 
-from lpe.config import ensure_dirs, load_config  # noqa: E402
-from lpe.data import SubsetDataset  # noqa: E402
-from lpe.enhancement import PIPELINES, TECHNIQUES  # noqa: E402
-from lpe.evaluation import expand_grid, grid_search, save_params, tune_pipeline  # noqa: E402
+from lpe.config import ensure_dirs, load_config
+from lpe.data import SubsetDataset
+from lpe.enhancement import PIPELINES, TECHNIQUES
+from lpe.evaluation import expand_grid, grid_search, save_params, tune_pipeline
 
 
 def main() -> None:
@@ -42,8 +37,6 @@ def main() -> None:
               f"best {metric}={res['best_score']:.4f}  {res['best_params']}  "
               f"({time.time() - t0:.1f}s)")
 
-    # Bonus readability pipelines use their validation-designed multi-stage presets
-    # engineered for visual character clarity rather than pixel-MSE minimization.
     pipes = {pkey: {s: dict(p["defaults"][s]) for s in p["steps"]}
              for pkey, p in PIPELINES.items()}
     for pkey, p in PIPELINES.items():
@@ -54,7 +47,6 @@ def main() -> None:
     pd.DataFrame(history_rows).to_csv(Path(cfg["paths"]["tables_dir"]) / "tuning_history.csv",
                                       index=False)
     print(f"\nSaved best parameters to {cfg['paths']['params_file']}")
-
 
 if __name__ == "__main__":
     main()

@@ -1,10 +1,3 @@
-"""Enhancement-technique registry.
-
-Every technique is described by a :class:`Technique` with a callable,
-default parameters, a short description and a category. The GUI, tuning
-and evaluation code all use this single registry so that adding a new
-method requires a change in one place only.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -32,7 +25,6 @@ class Technique:
         p = {**self.defaults, **params}
         return self.func(img, **p)
 
-
 TECHNIQUES: dict[str, Technique] = {
     t.key: t
     for t in [
@@ -54,9 +46,6 @@ TECHNIQUES: dict[str, Technique] = {
     ]
 }
 
-# Bonus (optional) combined pipelines: multi-stage combinations of the 7
-# classical techniques engineered specifically for visual character readability
-# on blurred and low-light plates (including newly uploaded plates in the GUI).
 PIPELINES: dict[str, dict[str, Any]] = {
     "pipe_deblur_clarity": {
         "name": "Deblur Clarity (5-Stage)",
@@ -97,13 +86,11 @@ PIPELINES: dict[str, dict[str, Any]] = {
 
 
 def apply_technique(key: str, img: np.ndarray, params: dict[str, Any] | None = None) -> np.ndarray:
-    """Apply a single registered technique."""
     return TECHNIQUES[key](img, **(params or {}))
 
 
 def apply_pipeline(key: str, img: np.ndarray,
                    params: dict[str, dict[str, Any]] | None = None) -> np.ndarray:
-    """Apply a bonus multi-filter pipeline. ``params`` maps step key -> parameter dict."""
     pipe = PIPELINES[key]
     defaults = pipe.get("defaults", {})
     out = img
@@ -114,7 +101,6 @@ def apply_pipeline(key: str, img: np.ndarray,
 
 
 def method_names() -> dict[str, str]:
-    """All method keys (techniques + pipelines) -> display names."""
     names = {k: t.name for k, t in TECHNIQUES.items()}
     names.update({k: p["name"] for k, p in PIPELINES.items()})
     return names

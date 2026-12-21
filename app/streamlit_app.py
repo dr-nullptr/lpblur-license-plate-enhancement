@@ -1,8 +1,3 @@
-"""Interactive Streamlit GUI for Grayscale License Plate Enhancement (LPBlur).
-
-Run with:
-    streamlit run app/streamlit_app.py
-"""
 from __future__ import annotations
 
 import io
@@ -12,20 +7,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-import cv2  # noqa: E402
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import plotly.express as px  # noqa: E402
-import streamlit as st  # noqa: E402
+import cv2
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import streamlit as st
 
-from lpe.config import load_config  # noqa: E402
-from lpe.data import SubsetDataset, to_gray  # noqa: E402
-from lpe.enhancement import (PIPELINES, TECHNIQUES, apply_pipeline,  # noqa: E402
+from lpe.config import load_config
+from lpe.data import SubsetDataset, to_gray
+from lpe.enhancement import (PIPELINES, TECHNIQUES, apply_pipeline,
                              apply_technique, method_names)
-from lpe.evaluation import enhance_all, load_params  # noqa: E402
-from lpe.metrics import all_metrics, diagnostics  # noqa: E402
-from lpe.visualization import PALETTE, display_name  # noqa: E402
+from lpe.evaluation import enhance_all, load_params
+from lpe.metrics import all_metrics, diagnostics
+from lpe.visualization import PALETTE, display_name
 
 st.set_page_config(
     page_title="LPBlur License Plate Enhancement",
@@ -34,7 +29,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Subtle modern CSS polish
 st.markdown(
     """
     <style>
@@ -94,7 +88,6 @@ def plot_histogram(img: np.ndarray, color: str = "#3B82F6", title: str = ""):
 
 
 def render_parameter_controls(method_key: str, tuned_params: dict, prefix: str = "") -> dict:
-    """Interactive sliders for the chosen technique or bonus pipeline."""
     kp = f"{prefix}{method_key}_"
     if method_key == "hist_eq":
         st.info("Histogram Equalization is parameter-free (global CDF mapping).")
@@ -189,7 +182,6 @@ def page_interactive(cfg: dict, tuned_params: dict, ds: SubsetDataset | None):
     with st.sidebar:
         user_params = render_parameter_controls(method_key, tuned_params)
 
-    # Apply enhancement
     stages: list[tuple[str, np.ndarray]] = []
     if method_key in TECHNIQUES:
         enhanced = apply_technique(method_key, blur, user_params)
@@ -204,7 +196,6 @@ def page_interactive(cfg: dict, tuned_params: dict, ds: SubsetDataset | None):
             stages.append((f"Stage {idx}: {TECHNIQUES[step].name}", cur))
         enhanced = cur
 
-    # Live metrics row
     if sharp is not None and sharp.shape == blur.shape:
         m_base = all_metrics(sharp, blur)
         m_enh = all_metrics(sharp, enhanced)
@@ -217,7 +208,6 @@ def page_interactive(cfg: dict, tuned_params: dict, ds: SubsetDataset | None):
     else:
         st.caption("No sharp reference provided — showing visual output & histograms only.")
 
-    # Side-by-side images + histograms
     cols = st.columns(3 if sharp is not None else 2)
     panels = [("Blurred (Input)", blur, "blurred"), (display_name(method_key), enhanced, method_key)]
     if sharp is not None:
@@ -231,7 +221,6 @@ def page_interactive(cfg: dict, tuned_params: dict, ds: SubsetDataset | None):
             st.pyplot(fig, width="stretch")
             plt.close(fig)
 
-    # Step-by-step progression strip for multi-filter bonus pipelines
     if stages:
         with st.expander("View Stage-by-Stage Filter Progression", expanded=True):
             scols = st.columns(len(stages))
@@ -240,7 +229,6 @@ def page_interactive(cfg: dict, tuned_params: dict, ds: SubsetDataset | None):
                     st.caption(f"**{stitle}**")
                     st.image(simg, clamp=True, width="stretch")
 
-    # Export + OCR row
     exp_col, ocr_col = st.columns([1, 2])
     with exp_col:
         st.download_button(
@@ -321,7 +309,6 @@ def page_dashboard(cfg: dict, tuned_params: dict):
     summ_c["Display"] = summ_c["method"].map(display_name)
     imp["Display"] = imp["method"].map(display_name)
 
-    # Highlight KPIs (best standalone method)
     core = summ[summ["method"].isin(TECHNIQUES.keys())]
     best_ssim = core.sort_values("SSIM_mean", ascending=False).iloc[0]
     best_psnr = core.sort_values("PSNR_mean", ascending=False).iloc[0]
@@ -444,7 +431,6 @@ def main():
         page_compare_all(tuned_params, ds)
     else:
         page_dashboard(cfg, tuned_params)
-
 
 if __name__ == "__main__":
     main()

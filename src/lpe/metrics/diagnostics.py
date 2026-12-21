@@ -1,17 +1,3 @@
-"""Diagnostic indicators used to answer the Task 3 comparative questions.
-
-These complement (not replace) the official PSNR / SSIM / MSE metrics:
-
-* edge_similarity  - correlation between Sobel gradient magnitudes of the
-                     enhanced image and the sharp reference (edge / detail
-                     preservation of the characters).
-* noise_sigma      - Immerkaer (1996) fast spatial noise standard deviation estimate
-                     (noise amplification).
-* sharpness        - variance of the Laplacian (amount of high frequency /
-                     blur reduction).
-* brightness / contrast - mean and standard deviation of the intensities
-                     (behaviour under low illumination).
-"""
 from __future__ import annotations
 
 import cv2
@@ -26,7 +12,6 @@ def gradient_magnitude(img: np.ndarray) -> np.ndarray:
 
 
 def edge_similarity(ref: np.ndarray, img: np.ndarray) -> float:
-    """Pearson correlation of gradient magnitudes (1 = identical edge structure)."""
     a, b = gradient_magnitude(ref).ravel(), gradient_magnitude(img).ravel()
     a, b = a - a.mean(), b - b.mean()
     den = np.sqrt((a * a).sum() * (b * b).sum())
@@ -34,7 +19,6 @@ def edge_similarity(ref: np.ndarray, img: np.ndarray) -> float:
 
 
 def noise_sigma(img: np.ndarray) -> float:
-    """Fast spatial noise std estimate (Immerkaer, CVIU 1996)."""
     f = img.astype(np.float64)
     h, w = f.shape
     kernel = np.array([[1.0, -2.0, 1.0],
@@ -45,7 +29,6 @@ def noise_sigma(img: np.ndarray) -> float:
 
 
 def sharpness(img: np.ndarray) -> float:
-    """Variance of the Laplacian."""
     return float(cv2.Laplacian(img.astype(np.float64), cv2.CV_64F).var())
 
 
